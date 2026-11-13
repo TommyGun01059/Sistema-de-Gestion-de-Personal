@@ -1,0 +1,101 @@
+/*
+ * PODSpace · Estilos propios (sobre Bootstrap 5)
+ * Los colores de estado nunca van solos: siempre se acompañan de texto o icono.
+ */
+:root {
+  --ps-primario: #1f4e79;
+  --ps-primario-oscuro: #163a5a;
+  --ps-acento: #2c7fb8;
+  --ps-fondo: #f4f6f9;
+  --ps-ocupado: #2c7fb8;
+  --ps-reservado: #e0a100;
+  --ps-libre: #2e8b57;
+  --bs-primary: #1f4e79;
+  --bs-primary-rgb: 31, 78, 121;
+  --bs-link-color: #1f5f99;
+  --bs-link-color-rgb: 31, 95, 153;
+  --bs-link-hover-color: #163a5a;
+  --bs-body-bg: var(--ps-fondo);
+}
+
+body { background: var(--ps-fondo); min-height: 100vh; }
+
+.btn-primary {
+  --bs-btn-bg: var(--ps-primario); --bs-btn-border-color: var(--ps-primario);
+  --bs-btn-hover-bg: var(--ps-primario-oscuro); --bs-btn-hover-border-color: var(--ps-primario-oscuro);
+  --bs-btn-active-bg: var(--ps-primario-oscuro); --bs-btn-disabled-bg: var(--ps-primario); --bs-btn-disabled-border-color: var(--ps-primario);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--ps-primario); --bs-btn-border-color: var(--ps-primario);
+  --bs-btn-hover-bg: var(--ps-primario); --bs-btn-hover-border-color: var(--ps-primario);
+  --bs-btn-active-bg: var(--ps-primario-oscuro);
+}
+.pagination { --bs-pagination-active-bg: var(--ps-primario); --bs-pagination-active-border-color: var(--ps-primario); --bs-pagination-color: var(--ps-primario); }
+.form-control:focus, .form-select:focus { border-color: #7aa7d1; box-shadow: 0 0 0 .2rem rgba(31, 78, 121, .2); }
+
+.barra { background: var(--ps-primario); }
+.barra .nav-link.active { font-weight: 600; box-shadow: inset 0 -3px 0 #7cc4e8; }
+.aviso-demo { background: #fff3cd; color: #664d03; text-align: center; font-size: .875rem; padding: .35rem 1rem; border-bottom: 1px solid #ffe69c; }
+.saltar { position: absolute; z-index: 2000; left: 1rem; top: .5rem; background: #fff; padding: .5rem 1rem; }
+#vista:focus { outline: none; }
+
+.cabecera-vista { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.cabecera-vista h1 { color: var(--ps-primario-oscuro); }
+
+.card { border-color: #e3e7ee; }
+.table > :not(caption) > * > * { padding-top: .6rem; padding-bottom: .6rem; }
+.table thead th { font-size: .8125rem; text-transform: uppercase; letter-spacing: .02em; color: #4a5563; font-weight: 600; }
+.btn-orden { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.btn-orden:hover { color: var(--ps-primario); }
+.filtros .form-label { color: #4a5563; }
+
+/* Indicadores */
+.kpi { display: flex; flex-direction: column; background: #fff; border: 1px solid #e3e7ee; border-radius: .6rem; padding: .9rem 1rem; height: 100%; text-decoration: none; color: inherit; }
+.kpi-enlace:hover { border-color: var(--ps-acento); box-shadow: 0 2px 8px rgba(31, 78, 121, .08); }
+.kpi-valor { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--ps-primario-oscuro); font-variant-numeric: tabular-nums; }
+.kpi-etiqueta { font-size: .8125rem; color: #5b6573; }
+.kpi-ocupado { border-left: 4px solid var(--ps-ocupado); }
+.kpi-reservado { border-left: 4px solid var(--ps-reservado); }
+.kpi-libre { border-left: 4px solid var(--ps-libre); }
+
+/* Barra de ocupación */
+.ocupacion { display: flex; align-items: center; gap: .6rem; min-width: 9rem; }
+.ocupacion .progress { flex: 1; height: .55rem; background: #e7ebf0; }
+.ocupacion-texto { font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bg-ocupado { background-color: var(--ps-ocupado) !important; }
+.bg-reservado { background-color: var(--ps-reservado) !important; }
+.col-ocupacion { width: 14rem; }
+
+/* Puestos (ocupación física) */
+.puesto { display: flex; flex-direction: column; gap: .35rem; width: 100%; height: 100%; text-align: left; background: #fff;
+  border: 1px solid #dfe4ea; border-left-width: 5px; border-radius: .5rem; padding: .7rem .8rem; transition: box-shadow .15s; }
+.puesto:hover, .puesto:focus-visible { box-shadow: 0 2px 10px rgba(31, 78, 121, .15); outline: none; }
+.puesto:focus-visible { outline: 3px solid rgba(44, 127, 184, .45); outline-offset: 2px; }
+.puesto-cab { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.puesto-num { font-weight: 600; font-size: .875rem; }
+.puesto-estado { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.puesto-ocupante { font-size: .9rem; }
+.puesto-ocupado { border-left-color: var(--ps-ocupado); }
+.puesto-ocupado .puesto-estado { color: #1d5f8c; }
+.puesto-reservado { border-left-color: var(--ps-reservado); background: #fffbf0; }
+.puesto-reservado .puesto-estado { color: #8a6200; }
+.puesto-libre { border-left-color: var(--ps-libre); border-style: dashed solid dashed solid; }
+.puesto-libre .puesto-estado { color: #23704a; }
+.puesto-libre .puesto-ocupante { color: #5b6573; }
+.leyenda { display: flex; gap: 1rem; color: #4a5563; }
+
+/* Estados de vista */
+.estado-vista { text-align: center; color: #5b6573; padding: 3rem 1rem; }
+
+/* Acceso */
+.acceso { max-width: 25rem; margin: 6vh auto 0; }
+.acceso-tarjeta { border-radius: .8rem; }
+
+@media (max-width: 767.98px) {
+  .filtros.cerrados { display: none; }
+}
+@media (max-width: 575.98px) {
+  .cabecera-vista { align-items: stretch; }
+  .cabecera-vista > .btn, .cabecera-vista > div:last-child { width: 100%; }
+  .col-ocupacion { width: auto; }
+}

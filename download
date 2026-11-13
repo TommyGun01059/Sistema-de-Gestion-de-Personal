@@ -1,0 +1,10 @@
+# Configuración local (la genera instalar.sh; contiene la clave de la BD)
+backend/config/config.php
+# Dependencias de desarrollo
+backend/vendor/
+frontend/node_modules/
+# Artefactos
+dist/
+*.log
+.phpunit.result.cache
+.podspace

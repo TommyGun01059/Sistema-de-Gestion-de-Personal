@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pruebas de integración de la API (PHPUnit 9).
+  Crean una base de datos de prueba propia y levantan el servidor embebido
+  de PHP; NO tocan la base de datos de producción.
+  Variables (opcionales): PODSPACE_TEST_BD, PODSPACE_TEST_USUARIO_BD,
+  PODSPACE_TEST_CLAVE_BD, PODSPACE_TEST_HOST_BD, PODSPACE_TEST_PUERTO.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         testdox="true">
+  <testsuites>
+    <testsuite name="api">
+      <directory>tests</directory>
+    </testsuite>
+  </testsuites>
+</phpunit>

@@ -1,0 +1,77 @@
+<?php
+/**
+ * PODSpace · API REST (punto de entrada único)
+ *
+ * Uso:  index.php?controlador=<entidad>&action=<ACCION>
+ *       Cabecera Authorization: Bearer <token> (salvo auth/LOGIN y sistema/PING)
+ *
+ * Controladores: auth, sistema, inventario, centro, edificio, planta, despacho, puesto
+ * Acciones CRUD: ADD, EDIT, DELETE, SEARCH, SEARCH_BY, SHOWCURRENT
+ */
+require __DIR__ . '/nucleo/arranque.php';
+
+const CONTROLADORES = [
+    'auth'       => 'AuthControlador',
+    'sistema'    => 'SistemaControlador',
+    'inventario' => 'InventarioControlador',
+    'centro'     => 'CentroControlador',
+    'edificio'   => 'EdificioControlador',
+    'planta'     => 'PlantaControlador',
+    'despacho'   => 'DespachoControlador',
+    'puesto'     => 'PuestoControlador',
+];
+const ACCIONES_PUBLICAS = ['auth/LOGIN', 'sistema/PING'];
+const ACCIONES_SOLO_POST = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT'];
+
+$config = [];
+try {
+    $config = podspace_config();
+    Respuesta::cors($config);
+
+    $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    if ($metodo === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+    if ($metodo !== 'GET' && $metodo !== 'POST') {
+        throw new ErrorApi(405, 'METODO_NO_PERMITIDO', 'Use GET para consultar y POST para modificar.');
+    }
+
+    $peticion = Peticion::desdeGlobales();
+    if ($peticion->controlador === '') {
+        throw new ErrorApi(400, 'FALTA_CONTROLADOR',
+            'Indique el controlador (parámetro controlador). Disponibles: ' . implode(', ', array_keys(CONTROLADORES)) . '.');
+    }
+    if (!array_key_exists($peticion->controlador, CONTROLADORES)) {
+        throw new ErrorApi(404, 'CONTROLADOR_DESCONOCIDO', "El controlador «{$peticion->controlador}» no existe.");
+    }
+    if ($metodo === 'GET' && in_array($peticion->accion, ACCIONES_SOLO_POST, true)) {
+        throw new ErrorApi(405, 'METODO_NO_PERMITIDO', "La acción {$peticion->accion} debe enviarse por POST.");
+    }
+
+    $bd = BaseDatos::conectar($config['bd']);
+    $auth = new Autenticacion($bd, $config);
+    $publica = in_array($peticion->controlador . '/' . $peticion->accion, ACCIONES_PUBLICAS, true);
+    $usuario = $publica ? null : $auth->validar($peticion->token);
+
+    $clase = CONTROLADORES[$peticion->controlador];
+    $controlador = new $clase($bd, $config, $usuario, $auth, $peticion);
+    $resultado = $controlador->ejecutar($peticion->accion, $peticion->params);
+    Respuesta::enviar($resultado['estado'], $resultado['cuerpo']);
+} catch (ErrorApi $e) {
+    Respuesta::enviar($e->estado, $e->cuerpo());
+} catch (PDOException $e) {
+    error_log('[PODSpace] ' . $e->getMessage());
+    $cuerpo = ['ok' => false, 'codigo' => 'ERROR_BD', 'mensaje' => 'Error de base de datos. Consulte el registro del servidor.'];
+    if (!empty($config['depuracion'])) {
+        $cuerpo['detalle'] = $e->getMessage();
+    }
+    Respuesta::enviar(500, $cuerpo);
+} catch (Throwable $e) {
+    error_log('[PODSpace] ' . $e->getMessage() . ' en ' . $e->getFile() . ':' . $e->getLine());
+    $cuerpo = ['ok' => false, 'codigo' => 'ERROR_INTERNO', 'mensaje' => 'Error interno del servidor.'];
+    if (!empty($config['depuracion'])) {
+        $cuerpo['detalle'] = $e->getMessage();
+    }
+    Respuesta::enviar(500, $cuerpo);
+}

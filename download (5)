@@ -1,0 +1,2 @@
+# Carpeta interna: no se sirve por web (efectivo si Apache permite .htaccess)
+Require all denied

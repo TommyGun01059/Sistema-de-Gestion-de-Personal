@@ -1,0 +1,16 @@
+{
+  "name": "podspace-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PODSpace E1 · pruebas del frontend (Jest). El frontend no necesita compilación.",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/tests/**/*.test.js"]
+  }
+}

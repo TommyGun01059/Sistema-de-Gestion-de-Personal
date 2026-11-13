@@ -1,0 +1,35 @@
+<?php
+/**
+ * Error controlado de la API. Se convierte en una respuesta JSON con su
+ * código HTTP, un código de error estable y, opcionalmente, errores por campo.
+ */
+class ErrorApi extends Exception
+{
+    /** @var int */
+    public $estado;
+    /** @var string */
+    public $codigo;
+    /** @var array<string,string> */
+    public $errores;
+
+    public function __construct(int $estado, string $codigo, string $mensaje, array $errores = [])
+    {
+        parent::__construct($mensaje);
+        $this->estado = $estado;
+        $this->codigo = $codigo;
+        $this->errores = $errores;
+    }
+
+    public function cuerpo(): array
+    {
+        $cuerpo = [
+            'ok'      => false,
+            'codigo'  => $this->codigo,
+            'mensaje' => $this->getMessage(),
+        ];
+        if ($this->errores) {
+            $cuerpo['errores'] = $this->errores;
+        }
+        return $cuerpo;
+    }
+}
