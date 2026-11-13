@@ -68,4 +68,4 @@ Resultado en la entrega: 24 pruebas de la API (85 aserciones) y 26 del frontend,
 - [docs/api.md](docs/api.md) — referencia de la API
 - [docs/adaptacion_esqueleto.md](docs/adaptacion_esqueleto.md) — qué cambiar para encajar en el esqueleto del cliente
 
-JAST Software · ET1 · versión 1.0.0
+JAST Software · ET2 · versión 1.0.0
