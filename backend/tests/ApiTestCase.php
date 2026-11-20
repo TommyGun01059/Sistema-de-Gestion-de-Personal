@@ -18,7 +18,7 @@ abstract class ApiTestCase extends TestCase
         if ($token === true) {
             $token = self::token();
         }
-        $escribe = in_array($accion, ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT'], true);
+        $escribe = in_array($accion, ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR'], true);
         $metodo = $metodo ?: ($escribe ? 'POST' : 'GET');
         $cabeceras = ['Accept: application/json'];
         if ($token) {

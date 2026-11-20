@@ -1,4 +1,4 @@
-# PODSpace · Manual de instalación (E1)
+# PODSpace · Manual de instalación (E1 + E2)
 
 ## 1. Requisitos
 
@@ -15,7 +15,7 @@ sudo apt update
 sudo apt install apache2 mariadb-server php libapache2-mod-php php-mysql unzip
 ```
 
-No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incluido) ni cambiar `php.ini` o la configuración de Apache. El instalador **no modifica el sistema**: solo copia ficheros en las carpetas que se le indiquen y crea la base de datos y su usuario.
+No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incluido) ni cambiar `php.ini` o la configuración de Apache. Tampoco hace falta `php-mbstring`: la aplicación usa solo las extensiones que trae `php` en Debian (`pdo_mysql`, `json`, `iconv`). Los límites de PHP por defecto (`post_max_size` 8M, `memory_limit` 128M) bastan para cargar un POD de decenas de miles de filas. El instalador **no modifica el sistema**: solo copia ficheros en las carpetas que se le indiquen y crea la base de datos y su usuario.
 
 ## 2. Instalación
 
@@ -26,7 +26,7 @@ sudo ./instalar.sh --demo
 ```
 
 El instalador:
-1. Comprueba PHP ≥ 7.4, `pdo_mysql`, el cliente de MariaDB y el usuario `www-data`.
+1. Comprueba PHP ≥ 7.4, las extensiones `pdo_mysql`, `json` e `iconv`, el cliente de MariaDB y el usuario `www-data`.
 2. Crea la BD `podspace` y el usuario `podspace` con una contraseña aleatoria. Entra en MariaDB como `root` por socket, que es lo normal en Debian; si su `root` usa contraseña, añada `--bd-root-clave=…`.
 3. Copia la API en `/var/www/html/podspace/api` y el frontend en `/var/www/html/podspace/web`.
 4. Escribe `api/config/config.php` (permisos `640 root:www-data`) y ajusta `API_URL` en `web/config.js` con la **ruta relativa** entre ambas carpetas.
@@ -69,6 +69,18 @@ Si encuentra `config/config.php`, el instalador entra en **modo actualización**
 - Aplica solo las migraciones nuevas (`sql/migraciones/NNN_*.sql`, registradas en la tabla `version_esquema`).
 - No toca los datos ni los usuarios.
 
+**De la E1 a la E2** (probado sobre una instalación real de la E1 con datos):
+
+```bash
+unzip podspace-e2-2.0.0.zip && cd podspace-e2-2.0.0
+sudo ./instalar.sh            # mismas carpetas que la E1 (por defecto /var/www/html/podspace)
+sudo ./instalar.sh --demo     # …o, además, cargar el POD de ejemplo si el censo está vacío
+```
+
+- Se aplica la migración `002_e2_censo.sql`, que solo **añade** tablas: departamento, categoría, titulación, asignatura, docente, docencia e importación.
+- El inventario, la ocupación y los usuarios de la E1 quedan como estaban.
+- El `config.php` de la E1 se conserva y sigue valiendo: las claves nuevas (`censo`, `pod`) toman los valores de `config.ejemplo.php` mientras no se añadan.
+
 Se recomienda una copia de seguridad previa:
 
 ```bash
@@ -90,6 +102,13 @@ Solo se editan estos dos ficheros (RNF-03).
 | `inventario.capacidad_maxima` | Puestos máximos por despacho (12) |
 | `inventario.tipologias` | Tipologías de despacho: clave → etiqueta |
 | `inventario.tipos_ocupante` | Tipos de ocupante: clave → etiqueta |
+| `censo.curso_academico` (E2) | Curso que se propone al cargar el POD si aún no hay ninguno (`2026/27`) |
+| `censo.horas_maximas_fila` (E2) | Horas máximas en una fila del POD; por encima, la fila se rechaza (300) |
+| `censo.horas_maximas_docente` (E2) | Horas totales a partir de las que un docente sale con aviso (450) |
+| `pod.max_bytes`, `pod.max_filas` (E2) | Tamaño máximo del fichero (5 MB) y filas máximas (50 000) |
+| `pod.tiempo_maximo` (E2) | Segundos para validar o aplicar una carga (120) |
+| `pod.max_inconsistencias` (E2) | Inconsistencias que se guardan en el informe (5000) |
+| `pod.columnas` (E2) | **Nombres de columna aceptados** en el CSV para cada dato. Si el POD de un curso trae otra cabecera, se añade aquí. Ver [formato_pod.md](formato_pod.md) |
 | `depuracion` | `true` muestra el detalle técnico de los errores. **Debe ser `false` en producción** |
 
 **`web/config.js`**
@@ -99,7 +118,7 @@ Solo se editan estos dos ficheros (RNF-03).
 | `API_URL` | Ruta de la API, relativa a `index.html` o absoluta |
 | `MODO_DEMO` | `true` = sin backend, con datos simulados en el navegador |
 | `TAM_PAGINA` | Filas por página |
-| `TIEMPO_ESPERA_MS` | Tiempo máximo de espera por llamada |
+| `TIEMPO_ESPERA_MS` | Tiempo máximo de espera por llamada (la carga del POD usa su propio límite de 3 minutos) |
 
 ## 5. Tareas de administración
 
@@ -108,8 +127,9 @@ cd /var/www/html/podspace/api
 sudo -u www-data php bin/migrar.php                       # aplicar migraciones pendientes
 sudo -u www-data PODSPACE_CLAVE='…' php bin/crear_usuario.php --login=otro --nombre="Otra persona"
 sudo -u www-data PODSPACE_CLAVE='…' php bin/crear_usuario.php --login=admin --actualizar   # cambiar contraseña
-sudo -u www-data php bin/cargar_demo.php                  # datos demo (solo si el inventario está vacío)
-sudo -u www-data php bin/cargar_demo.php --forzar         # ¡VACÍA el inventario y recarga la demo!
+sudo -u www-data php bin/cargar_demo.php                  # datos demo: inventario si está vacío y POD de ejemplo si el censo está vacío
+sudo -u www-data php bin/cargar_demo.php --sin-pod        # solo el inventario de demostración
+sudo -u www-data php bin/cargar_demo.php --forzar         # ¡VACÍA el inventario y el censo y recarga la demo!
 ```
 
 Los scripts de `bin/` solo funcionan desde la consola: por web devuelven `404`.

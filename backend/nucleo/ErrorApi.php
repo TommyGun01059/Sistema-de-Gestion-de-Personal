@@ -11,13 +11,16 @@ class ErrorApi extends Exception
     public $codigo;
     /** @var array<string,string> */
     public $errores;
+    /** @var array Datos adicionales para el cliente (p. ej. la cabecera leída de un CSV) */
+    public $extra;
 
-    public function __construct(int $estado, string $codigo, string $mensaje, array $errores = [])
+    public function __construct(int $estado, string $codigo, string $mensaje, array $errores = [], array $extra = [])
     {
         parent::__construct($mensaje);
         $this->estado = $estado;
         $this->codigo = $codigo;
         $this->errores = $errores;
+        $this->extra = $extra;
     }
 
     public function cuerpo(): array
@@ -30,6 +33,6 @@ class ErrorApi extends Exception
         if ($this->errores) {
             $cuerpo['errores'] = $this->errores;
         }
-        return $cuerpo;
+        return array_merge($cuerpo, $this->extra);
     }
 }

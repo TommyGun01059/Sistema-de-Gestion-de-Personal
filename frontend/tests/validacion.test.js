@@ -54,3 +54,20 @@ describe('validacion · centro', () => {
     expect(() => v.campos('aula')).toThrow(/desconocida/);
   });
 });
+
+describe('validacion · censo (E2)', () => {
+  test('docente: identificador en mayúsculas y correo en minúsculas', () => {
+    const r = v.validar('docente', { identificador: 'd0001', nombre: 'Ana', email: 'ANA@EJEMPLO.EDU', categoria_id: 1, departamento_id: 2 });
+    expect(r.valido).toBe(true);
+    expect(r.limpios.identificador).toBe('D0001');
+    expect(r.limpios.email).toBe('ana@ejemplo.edu');
+    expect(v.validar('docente', { identificador: 'D 1', nombre: 'A', categoria_id: 1, departamento_id: 1 }).errores.identificador).toBeDefined();
+  });
+  test('docencia: horas con coma y curso consecutivo', () => {
+    const ok = v.validar('docencia', { docente_id: 1, asignatura_id: 2, curso_academico: '2026/27', horas: '22,5' });
+    expect(ok.valido).toBe(true);
+    expect(ok.limpios.horas).toBe(22.5);
+    expect(v.validar('docencia', { docente_id: 1, asignatura_id: 2, curso_academico: '2026/28', horas: 1 }).errores.curso_academico).toMatch(/consecutivos/);
+    expect(v.validar('docencia', { docente_id: 1, asignatura_id: 2, curso_academico: '2026/27', horas: 0 }).errores.horas).toBeDefined();
+  });
+});

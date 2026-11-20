@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  PODSpace · Instalador / actualizador (Entrega 1)
+#  PODSpace · Instalador / actualizador
 #  Debian 11 + Apache 2.4 + PHP 7.4 + MariaDB 10.5
 #
 #  · No modifica la configuración del sistema (ni Apache, ni PHP, ni MariaDB):
@@ -63,8 +63,8 @@ Usuario de la aplicación (solo en instalación nueva):
                        (o se toma de la variable PODSPACE_ADMIN_CLAVE)
 
 Otros:
-  --demo               Carga el inventario de demostración (datos anonimizados)
-                       si el inventario está vacío
+  --demo               Carga los datos de demostración anonimizados: el inventario
+                       (si está vacío) y el POD de ejemplo (si el censo está vacío)
   --frontend-demo      Deja el frontend en MODO_DEMO (sin API; datos simulados)
   --usuario-web=U      Usuario de Apache [${USUARIO_WEB}]
   -y, --si             No pide confirmación
@@ -113,7 +113,7 @@ DIR_WEB="${DIR_WEB%/}"
 
 command -v php >/dev/null || fallo "No está PHP. En Debian 11: apt install php libapache2-mod-php php-mysql"
 php -r 'exit(version_compare(PHP_VERSION, "7.4.0", ">=") ? 0 : 1);' || fallo "Se necesita PHP 7.4 o superior (hay $(php -r 'echo PHP_VERSION;'))."
-for ext in pdo_mysql json; do
+for ext in pdo_mysql json iconv; do
   php -r "exit(extension_loaded('${ext}') ? 0 : 1);" || fallo "Falta la extensión PHP «${ext}». En Debian 11: apt install php-mysql"
 done
 command -v mysql >/dev/null || fallo "No está el cliente de MariaDB (apt install mariadb-client)."

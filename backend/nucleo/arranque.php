@@ -2,8 +2,8 @@
 /**
  * Arranque común: versión, autocarga de clases y lectura de la configuración.
  */
-define('PODSPACE_VERSION', '1.0.0');
-define('PODSPACE_ENTREGA', 'E1');
+define('PODSPACE_VERSION', '2.0.0');
+define('PODSPACE_ENTREGA', 'E2');
 define('PODSPACE_RAIZ', dirname(__DIR__));
 
 spl_autoload_register(function ($clase) {
@@ -27,6 +27,19 @@ function podspace_config(): array
     $config = require $ruta;
     if (!is_array($config)) {
         throw new ErrorApi(500, 'CONFIGURACION_INVALIDA', 'config/config.php debe devolver un array.');
+    }
+    // Al actualizar se conserva el config.php de la entrega anterior: las
+    // secciones o claves nuevas que no tenga se toman de config.ejemplo.php.
+    $defecto = require PODSPACE_RAIZ . '/config/config.ejemplo.php';
+    foreach ($defecto as $clave => $valor) {
+        if ($clave === 'bd') {
+            continue;
+        }
+        if (!array_key_exists($clave, $config)) {
+            $config[$clave] = $valor;
+        } elseif (is_array($valor) && is_array($config[$clave]) && array_keys($valor) !== range(0, count($valor) - 1)) {
+            $config[$clave] += $valor;
+        }
     }
     return $config;
 }

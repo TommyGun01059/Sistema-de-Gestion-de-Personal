@@ -17,6 +17,10 @@
   var PATRON_CODIGO_DESPACHO = /^[A-Z0-9_.-]+$/;
   var MSG_CODIGO = 'El código solo admite letras sin tilde, números, guion y guion bajo.';
   var MSG_CODIGO_DESPACHO = 'El código solo admite letras sin tilde, números, punto, guion y guion bajo.';
+  var PATRON_IDENTIFICADOR = /^[A-Z0-9._\/-]{1,30}$/;
+  var MSG_IDENTIFICADOR = 'El identificador solo admite letras sin tilde, números, punto, guion y barra.';
+  var PATRON_CODIGO_LIBRE = /^[A-Z0-9._\/-]+$/;
+  var MSG_CODIGO_LIBRE = 'El código solo admite letras sin tilde, números, punto, guion y barra.';
 
   /** Definición de campos por entidad. `op` = opciones dinámicas (catálogos). */
   function campos(entidad, op) {
@@ -54,6 +58,39 @@
         estado: { tipo: 'opcion', etiqueta: 'Estado', requerido: true, valores: ['libre', 'ocupado', 'reservado'] },
         ocupante: { tipo: 'texto', etiqueta: 'Ocupante', max: 150 },
         tipo_ocupante: { tipo: 'opcion', etiqueta: 'Tipo de ocupante', valores: op.tiposOcupante || ['docente', 'investigador', 'pas', 'otro'] }
+      },
+      // ---- E2: censo docente
+      departamento: {
+        codigo: { tipo: 'texto', etiqueta: 'Código', requerido: true, max: 20, mayusculas: true, patron: PATRON_CODIGO, mensajePatron: MSG_CODIGO },
+        nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 150 }
+      },
+      categoria: {
+        codigo: { tipo: 'texto', etiqueta: 'Código', requerido: true, max: 20, mayusculas: true, patron: PATRON_CODIGO, mensajePatron: MSG_CODIGO },
+        nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 120 }
+      },
+      titulacion: {
+        codigo: { tipo: 'texto', etiqueta: 'Código', requerido: true, max: 20, mayusculas: true, patron: PATRON_CODIGO_DESPACHO, mensajePatron: MSG_CODIGO_DESPACHO },
+        nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 200 },
+        centro_id: { tipo: 'fk', etiqueta: 'Centro' }
+      },
+      asignatura: {
+        codigo: { tipo: 'texto', etiqueta: 'Código', requerido: true, max: 30, mayusculas: true, patron: PATRON_CODIGO_LIBRE, mensajePatron: MSG_CODIGO_LIBRE },
+        nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 200 },
+        titulacion_id: { tipo: 'fk', etiqueta: 'Titulación', requerido: true }
+      },
+      docente: {
+        identificador: { tipo: 'texto', etiqueta: 'Identificador', requerido: true, max: 30, mayusculas: true, patron: PATRON_IDENTIFICADOR, mensajePatron: MSG_IDENTIFICADOR },
+        nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 150 },
+        email: { tipo: 'texto', etiqueta: 'Correo', max: 150, patron: /^[^@\s]+@[^@\s]+\.[^@\s]+$/, mensajePatron: 'El correo no tiene un formato válido.' },
+        categoria_id: { tipo: 'fk', etiqueta: 'Categoría', requerido: true },
+        departamento_id: { tipo: 'fk', etiqueta: 'Departamento', requerido: true }
+      },
+      docencia: {
+        docente_id: { tipo: 'fk', etiqueta: 'Docente', requerido: true },
+        asignatura_id: { tipo: 'fk', etiqueta: 'Asignatura', requerido: true },
+        curso_academico: { tipo: 'texto', etiqueta: 'Curso académico', requerido: true, max: 7, patron: /^\d{4}\/\d{2}$/, mensajePatron: 'Use el formato AAAA/AA, p. ej. 2026/27.' },
+        grupo: { tipo: 'texto', etiqueta: 'Grupo', max: 20 },
+        horas: { tipo: 'decimal', etiqueta: 'Horas', requerido: true, min: 0.01, max: op.horasMaximasFila || 300 }
       }
     };
     if (!defs[entidad]) { throw new Error('Entidad desconocida: ' + entidad); }
@@ -118,6 +155,11 @@
       limpios[nombre] = r.valor;
       if (r.error) { errores[nombre] = r.error; }
     });
+    // Curso académico: los dos años deben ser consecutivos (2026/27)
+    if (entidad === 'docencia' && !errores.curso_academico && limpios.curso_academico !== null && !cursoValido(limpios.curso_academico)) {
+      errores.curso_academico = 'Los dos años del curso deben ser consecutivos, p. ej. 2026/27.';
+    }
+    if (entidad === 'docente' && limpios.email) { limpios.email = limpios.email.toLowerCase(); }
     // Reglas propias del puesto
     if (entidad === 'puesto' && !errores.estado) {
       if (limpios.estado === 'libre') {
@@ -131,5 +173,10 @@
     return { limpios: limpios, errores: errores, valido: Object.keys(errores).length === 0 };
   }
 
-  return { campos: campos, validar: validar, validarCampo: validarCampo };
+  function cursoValido(c) {
+    var m = /^(\d{4})\/(\d{2})$/.exec(String(c || ''));
+    return !!m && (parseInt(m[1], 10) + 1) % 100 === parseInt(m[2], 10);
+  }
+
+  return { campos: campos, validar: validar, validarCampo: validarCampo, cursoValido: cursoValido };
 });

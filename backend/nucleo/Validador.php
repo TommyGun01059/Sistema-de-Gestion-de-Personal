@@ -37,9 +37,9 @@ class Validador
                     }
                     $valor = (string)$valor;
                     if (!empty($def['mayusculas'])) {
-                        $valor = mb_strtoupper($valor, 'UTF-8');
+                        $valor = Texto::mayusculas($valor);
                     }
-                    if (isset($def['max']) && mb_strlen($valor, 'UTF-8') > $def['max']) {
+                    if (isset($def['max']) && Texto::longitud($valor) > $def['max']) {
                         $error = "«{$etiqueta}» admite como máximo {$def['max']} caracteres.";
                     } elseif (isset($def['patron']) && !preg_match($def['patron'], $valor)) {
                         $error = $def['mensaje_patron'] ?? "«{$etiqueta}» tiene un formato no válido.";

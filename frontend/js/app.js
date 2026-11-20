@@ -16,7 +16,17 @@
     { patron: /^\/edificios$/, vista: 'edificios', menu: 'edificios' },
     { patron: /^\/edificios\/(\d+)$/, vista: 'edificio', menu: 'edificios', params: ['id'] },
     { patron: /^\/despachos$/, vista: 'despachos', menu: 'despachos' },
-    { patron: /^\/despachos\/(\d+)$/, vista: 'despacho', menu: 'despachos', params: ['id'] }
+    { patron: /^\/despachos\/(\d+)$/, vista: 'despacho', menu: 'despachos', params: ['id'] },
+    // E2: POD y censo docente
+    { patron: /^\/docentes$/, vista: 'docentes', menu: 'docentes' },
+    { patron: /^\/docentes\/(\d+)$/, vista: 'docente', menu: 'docentes', params: ['id'] },
+    { patron: /^\/pod$/, vista: 'cargaPod', menu: 'pod' },
+    { patron: /^\/cargas$/, vista: 'cargas', menu: 'pod' },
+    { patron: /^\/cargas\/(\d+)$/, vista: 'carga', menu: 'pod', params: ['id'] },
+    { patron: /^\/departamentos$/, vista: 'departamentos', menu: 'catalogos' },
+    { patron: /^\/categorias$/, vista: 'categorias', menu: 'catalogos' },
+    { patron: /^\/titulaciones$/, vista: 'titulaciones', menu: 'catalogos' },
+    { patron: /^\/asignaturas$/, vista: 'asignaturas', menu: 'catalogos' }
   ];
 
   function analizarHash() {

@@ -35,6 +35,8 @@ body { background: var(--ps-fondo); min-height: 100vh; }
 
 .barra { background: var(--ps-primario); }
 .barra .nav-link.active { font-weight: 600; box-shadow: inset 0 -3px 0 #7cc4e8; }
+.barra .nav-link { white-space: nowrap; }
+.nombre-usuario { display: inline-block; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .aviso-demo { background: #fff3cd; color: #664d03; text-align: center; font-size: .875rem; padding: .35rem 1rem; border-bottom: 1px solid #ffe69c; }
 .saltar { position: absolute; z-index: 2000; left: 1rem; top: .5rem; background: #fff; padding: .5rem 1rem; }
 #vista:focus { outline: none; }
@@ -65,6 +67,8 @@ body { background: var(--ps-fondo); min-height: 100vh; }
 .bg-ocupado { background-color: var(--ps-ocupado) !important; }
 .bg-reservado { background-color: var(--ps-reservado) !important; }
 .col-ocupacion { width: 14rem; }
+.col-peso { width: 8.5rem; }
+.col-peso .ocupacion { min-width: 0; }
 
 /* Puestos (ocupación física) */
 .puesto { display: flex; flex-direction: column; gap: .35rem; width: 100%; height: 100%; text-align: left; background: #fff;
@@ -83,6 +87,26 @@ body { background: var(--ps-fondo); min-height: 100vh; }
 .puesto-libre .puesto-estado { color: #23704a; }
 .puesto-libre .puesto-ocupante { color: #5b6573; }
 .leyenda { display: flex; gap: 1rem; color: #4a5563; }
+
+/* E2 · Asistente de carga del POD */
+.pasos { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; list-style: none; padding: 0; counter-reset: paso; }
+.pasos li { display: flex; align-items: center; gap: .5rem; color: #5b6573; font-weight: 500; }
+.pasos-num { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  border: 2px solid #c4ccd6; background: #fff; font-size: .875rem; font-weight: 700; }
+.pasos li.actual { color: var(--ps-primario-oscuro); }
+.pasos li.actual .pasos-num { border-color: var(--ps-primario); background: var(--ps-primario); color: #fff; }
+.pasos li.hecho .pasos-num { border-color: var(--ps-libre); background: var(--ps-libre); color: #fff; }
+.zona-fichero { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; padding: 1.75rem 1rem;
+  border: 2px dashed #b9c4d1; border-radius: .75rem; background: #f9fbfd; color: var(--ps-primario-oscuro); cursor: pointer; transition: background .15s, border-color .15s; }
+.zona-fichero:hover, .zona-fichero.arrastrando { border-color: var(--ps-acento); background: #eef5fb; }
+.zona-fichero:focus-within { outline: 3px solid rgba(44, 127, 184, .45); outline-offset: 2px; }
+.opcion-modo { border: 1px solid #dfe4ea; border-radius: .5rem; padding: .75rem .75rem .75rem 2.25rem; height: 100%; background: #fff; }
+.opcion-modo:has(input:checked) { border-color: var(--ps-primario); box-shadow: 0 0 0 .15rem rgba(31, 78, 121, .15); }
+.columnas-lista { columns: 2; }
+.kpi-error { border-left: 4px solid #c0392b; }
+details > summary.card-header { cursor: pointer; list-style-position: inside; }
+del { color: #8a1c1c; } ins { color: #1d6b3f; text-decoration: none; font-weight: 600; }
+@media (max-width: 575.98px) { .columnas-lista { columns: 1; } }
 
 /* Estados de vista */
 .estado-vista { text-align: center; color: #5b6573; padding: 3rem 1rem; }

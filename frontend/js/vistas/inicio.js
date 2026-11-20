@@ -1,4 +1,4 @@
-/* PODSpace · Inicio: resumen del inventario */
+/* PODSpace · Inicio: resumen del inventario (E1) y del censo docente (E2) */
 (function (PS) {
   'use strict';
   var ui = PS.ui;
@@ -9,9 +9,41 @@
     render: function (cont) {
       cont.innerHTML = ui.cargando('Cargando resumen…');
       function cargar() {
-        return PS.api.llamar('inventario', 'RESUMEN').then(function (r) { pintar(r.datos); }, function (e) { cont.innerHTML = ui.error(e, cargar); });
+        return Promise.all([
+          PS.api.llamar('inventario', 'RESUMEN'),
+          PS.api.llamar('censo', 'RESUMEN').then(function (r) { return r; }, function () { return null; })
+        ]).then(function (rs) { pintar(rs[0].datos, rs[1] && rs[1].datos); }, function (e) { cont.innerHTML = ui.error(e, cargar); });
       }
-      function pintar(s) {
+      function bloqueCenso(c) {
+        if (!c) { return ''; }
+        var cab = '<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-4 mb-3"><h2 class="h5 mb-0">Censo docente · curso ' + ui.esc(c.curso_academico) + '</h2>' +
+          '<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="#/docentes">Ver docentes</a><a class="btn btn-sm btn-primary" href="#/pod"><i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>Cargar POD</a></div></div>';
+        if (!c.docentes) {
+          return cab + '<div class="card shadow-sm"><div class="card-body">' + ui.vacio('bi-cloud-upload', 'Todavía no hay censo docente. Cargue el POD para crearlo.') + '</div></div>';
+        }
+        var max = c.por_titulacion.reduce(function (m, t) { return Math.max(m, t.horas); }, 0) || 1;
+        var tits = c.por_titulacion.map(function (t) {
+          return '<tr><th scope="row" class="fw-normal"><a href="#/docentes?titulacion_id=' + t.id + '&curso_academico=' + encodeURIComponent(c.curso_academico) + '">' + ui.esc(t.codigo) + '</a>' +
+            ' <span class="small text-body-secondary">' + ui.esc(t.centro_codigo || 'sin centro') + '</span><div class="small text-body-secondary">' + ui.esc(t.nombre) + '</div></th>' +
+            '<td class="text-end">' + t.docentes + '</td><td class="col-ocupacion"><div class="ocupacion"><div class="progress" role="img" aria-label="' + ui.numero(t.horas) + ' horas">' +
+            '<div class="progress-bar bg-ocupado" style="width:' + Math.round(100 * t.horas / max) + '%"></div></div><span class="ocupacion-texto">' + ui.numero(t.horas) + ' h</span></div></td></tr>';
+        }).join('');
+        var cats = c.por_categoria.map(function (x) {
+          return '<tr><th scope="row" class="fw-normal"><span class="badge text-bg-light border me-1">' + ui.esc(x.codigo) + '</span>' + ui.esc(x.nombre) + '</th><td class="text-end">' + x.docentes + '</td><td class="text-end">' + ui.numero(x.horas) + '</td></tr>';
+        }).join('');
+        return cab + '<div class="row g-3 mb-3">' +
+          kpi(c.docentes, 'Docentes en el censo', '#/docentes') + kpi(c.docentes_con_pod, 'Con POD en el curso', '#/docentes?con_pod=si') +
+          kpi(c.docentes_sin_pod, 'Sin POD en el curso', '#/docentes?con_pod=no') + kpi(ui.numero(c.horas_totales), 'Horas lectivas') +
+          kpi(ui.numero(c.horas_media, 1), 'Horas por docente') + kpi(c.asignaturas, 'Asignaturas con POD', '#/asignaturas') + '</div>' +
+          '<div class="row g-3"><div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-header bg-body"><h3 class="h6 mb-0">Horas por titulación</h3></div><div class="card-body">' +
+          '<table class="table align-middle mb-0"><thead class="table-light"><tr><th scope="col">Titulación</th><th scope="col" class="text-end">Docentes</th><th scope="col">Horas</th></tr></thead><tbody>' + tits + '</tbody></table></div></div></div>' +
+          '<div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-header bg-body"><h3 class="h6 mb-0">Docentes por categoría</h3></div><div class="card-body">' +
+          '<table class="table table-sm mb-0"><thead class="table-light"><tr><th scope="col">Categoría</th><th scope="col" class="text-end">Docentes</th><th scope="col" class="text-end">Horas</th></tr></thead><tbody>' + cats + '</tbody></table>' +
+          (c.ultima_importacion ? '<p class="small text-body-secondary mt-3 mb-0">Última carga: <a href="#/cargas/' + c.ultima_importacion.id + '">' + ui.esc(c.ultima_importacion.fichero) + '</a> · ' + ui.esc(ui.fecha(c.ultima_importacion.creada)) + '</p>' : '') +
+          '</div></div></div></div>';
+      }
+
+      function pintar(s, censo) {
         var u = PS.sesion.usuario() || {};
         var porCentro = s.por_centro.map(function (c) {
           return '<tr><th scope="row"><a href="#/despachos?centro_id=' + c.id + '">' + ui.esc(c.codigo) + '</a><div class="small fw-normal text-body-secondary">' + ui.esc(c.nombre) + '</div></th>' +
@@ -22,7 +54,7 @@
         }).join('');
         cont.innerHTML =
           '<div class="cabecera-vista"><div><h1 class="h3 mb-1">Hola, ' + ui.esc(u.nombre || 'responsable de espacios') + '</h1>' +
-          '<p class="text-body-secondary mb-0">Situación actual del inventario de despachos.</p></div>' +
+          '<p class="text-body-secondary mb-0">Situación actual del inventario de despachos y del censo docente.</p></div>' +
           '<a class="btn btn-primary" href="#/despachos"><i class="bi bi-door-open me-1" aria-hidden="true"></i>Ir a despachos</a></div>' +
           '<div class="row g-3 mb-4">' +
           kpi(s.centros, 'Centros', '#/centros') + kpi(s.edificios, 'Edificios', '#/edificios') + kpi(s.despachos, 'Despachos', '#/despachos') +
@@ -37,7 +69,7 @@
           '<div class="card shadow-sm h-100"><div class="card-header bg-body"><h2 class="h6 mb-0">Despachos por tipología</h2></div><div class="card-body">' +
           (s.por_tipologia.length ? '<table class="table table-sm mb-0"><thead class="table-light"><tr><th scope="col">Tipología</th><th scope="col" class="text-end">Despachos</th><th scope="col" class="text-end">Puestos</th></tr></thead><tbody>' + porTipo + '</tbody></table>'
             : '<p class="text-body-secondary mb-0">Sin despachos.</p>') + '</div></div>' +
-          '</div></div>';
+          '</div></div>' + bloqueCenso(censo);
       }
       function kpi(valor, etiqueta, enlace) {
         var dentro = '<span class="kpi-valor">' + valor + '</span><span class="kpi-etiqueta">' + etiqueta + '</span>';

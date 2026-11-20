@@ -50,6 +50,44 @@ return [
         ],
     ],
 
+    // Censo docente (E2)
+    'censo' => [
+        // Curso que se propone al cargar un POD y que se muestra por defecto
+        // si todavía no hay ninguno cargado. Formato AAAA/AA.
+        'curso_academico' => '2026/27',
+        // Por encima de estas horas en una fila, la fila se rechaza…
+        'horas_maximas_fila' => 300,
+        // …y por encima de estas horas en total, el docente sale con un aviso.
+        'horas_maximas_docente' => 450,
+    ],
+
+    // Carga del POD desde CSV (E2). Límites pensados para la configuración
+    // por defecto de PHP en Debian 11 (post_max_size 8M, memory_limit 128M).
+    'pod' => [
+        'max_bytes'  => 5 * 1024 * 1024,   // tamaño máximo del fichero
+        'max_filas'  => 50000,             // filas de datos como máximo
+        'tiempo_maximo' => 120,            // segundos para validar o aplicar
+        'max_inconsistencias' => 5000,     // se guardan como mucho estas en el informe
+        // Mapeo de columnas: nombre interno => cabeceras aceptadas en el CSV.
+        // Se comparan sin tildes, mayúsculas ni signos («Horas lectivas» = «horas_lectivas»).
+        // Si el POD de un curso trae otra cabecera, basta con añadirla aquí
+        // (o elegirla a mano en el asistente de carga).
+        'columnas' => [
+            'curso_academico'   => ['curso_academico', 'curso academico', 'ano academico', 'anio academico', 'academic year'],
+            'docente_identificador' => ['identificador', 'id_docente', 'docente_id', 'codigo_docente', 'cod_docente', 'nif', 'dni', 'id_profesor'],
+            'docente_nombre'    => ['docente', 'nombre_docente', 'profesor', 'profesora', 'profesor_a', 'nombre', 'apellidos_nombre', 'apellidos y nombre', 'nombre completo'],
+            'email'             => ['email', 'correo', 'correo_electronico', 'e_mail'],
+            'categoria'         => ['categoria', 'categoria_profesional', 'figura', 'categoria docente', 'cuerpo'],
+            'departamento'      => ['departamento', 'dpto', 'depto', 'departamento_codigo', 'area_departamento'],
+            'titulacion'        => ['titulacion', 'grado', 'estudio', 'estudios', 'titulacion_codigo', 'plan', 'plan_estudios', 'plan de estudios'],
+            'centro'            => ['centro', 'codigo_centro', 'centro_codigo', 'facultad', 'escuela'],
+            'asignatura_codigo' => ['cod_asignatura', 'codigo_asignatura', 'asignatura_codigo', 'id_asignatura', 'codigo'],
+            'asignatura_nombre' => ['asignatura', 'nombre_asignatura', 'materia'],
+            'grupo'             => ['grupo', 'tipo_grupo', 'grupo_docencia'],
+            'horas'             => ['horas', 'horas_lectivas', 'horas_impartidas', 'h', 'horas_docencia'],
+        ],
+    ],
+
     // true solo en desarrollo: añade el detalle técnico a los errores 500
     'depuracion' => false,
 ];

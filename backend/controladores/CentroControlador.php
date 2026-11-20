@@ -54,6 +54,9 @@ class CentroControlador extends ControladorCrud
 
     protected function dependientes(): array
     {
-        return [['tabla' => 'edificio', 'campo' => 'centro_id', 'etiqueta' => 'edificio(s)']];
+        return [
+            ['tabla' => 'edificio', 'campo' => 'centro_id', 'etiqueta' => 'edificio(s)'],
+            ['tabla' => 'titulacion', 'campo' => 'centro_id', 'etiqueta' => 'titulación(es)'],
+        ];
     }
 }

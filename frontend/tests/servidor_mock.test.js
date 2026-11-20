@@ -104,3 +104,61 @@ describe('inventario', () => {
     expect([400, 404, 405]).toContain(llamar('centro', 'VOLAR').estado);
   });
 });
+
+describe('censo docente (E2) en modo demo', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const b64 = (f) => fs.readFileSync(path.join(__dirname, '..', 'plantillas', f)).toString('base64');
+
+  test('la semilla trae el POD de ejemplo cargado', () => {
+    const r = llamar('censo', 'RESUMEN');
+    expect(r.cuerpo.datos).toMatchObject({ curso_academico: '2026/27', docentes: 96, docentes_con_pod: 96, horas_totales: 16927.5 });
+    expect(llamar('docente', 'SEARCH').cuerpo.paginacion.total).toBe(96);
+  });
+
+  test('VALIDAR → conciliación → APLICAR (modo actualizar)', () => {
+    const v = llamar('importacion', 'VALIDAR', { contenido_base64: b64('pod_ejemplo_con_errores.csv'), nombre_fichero: 'e.csv', curso_academico: '2026/27' });
+    expect(v.estado).toBe(201);
+    const c = v.cuerpo.datos.conciliacion;
+    const dpto = c.items.find(i => i.clave === 'departamento:dpto de informatica');
+    expect(dpto.propuesta).toEqual({ accion: 'asignar', id: expect.any(Number) });
+    expect(c.items.find(i => i.entidad === 'docente')).toBeUndefined();
+    const a = llamar('importacion', 'APLICAR', { id: v.cuerpo.datos.id, modo: 'actualizar' });
+    expect(a.cuerpo.datos).toMatchObject({ filas_cargadas: 65, horas_totales: 2782.5, docentes_nuevos: 2, categorias_creadas: 1 });
+    expect(llamar('censo', 'RESUMEN').cuerpo.datos.horas_totales).toBe(17167.5);
+    expect(llamar('importacion', 'APLICAR', { id: v.cuerpo.datos.id }).cuerpo.codigo).toBe('IMPORTACION_NO_PENDIENTE');
+  });
+
+  test('modo sustituir deja sin horas a los que no vienen en el fichero', () => {
+    const v = llamar('importacion', 'VALIDAR', { contenido_base64: b64('pod_ejemplo_con_errores.csv'), curso_academico: '2026/27' });
+    const a = llamar('importacion', 'APLICAR', { id: v.cuerpo.datos.id, modo: 'sustituir' });
+    expect(a.cuerpo.datos.filas_reemplazadas).toBe(433);
+    expect(llamar('censo', 'RESUMEN').cuerpo.datos.docentes_con_pod).toBe(15);
+    expect(llamar('docente', 'SEARCH_BY', { con_pod: 'no' }).cuerpo.paginacion.total).toBe(83);
+  });
+
+  test('decisión no válida y estructura incorrecta', () => {
+    const v = llamar('importacion', 'VALIDAR', { contenido_base64: b64('pod_ejemplo_con_errores.csv'), curso_academico: '2026/27' });
+    const r = llamar('importacion', 'APLICAR', { id: v.cuerpo.datos.id, decisiones: { 'centro:facultad de derecho': { accion: 'crear' } } });
+    expect(r.estado).toBe(422);
+    expect(r.cuerpo.codigo).toBe('DECISION_NO_VALIDA');
+    const e = llamar('importacion', 'VALIDAR', { contenido: 'nombre;horas\nAna;1\n', curso_academico: '2026/27' });
+    expect(e.cuerpo.codigo).toBe('ESTRUCTURA_INVALIDA');
+    expect(e.cuerpo.estructura.cabecera).toEqual(['nombre', 'horas']);
+  });
+
+  test('filtros, detalle y dependencias del censo', () => {
+    const tit = llamar('titulacion', 'SEARCH_BY', { q: 'GEI' }).cuerpo.datos[0];
+    llamar('docente', 'SEARCH_BY', { titulacion_id: tit.id, tam_pagina: 100 }).cuerpo.datos.forEach(d => expect(d.titulaciones).toContain('GEI'));
+    const d = llamar('docente', 'SHOWCURRENT', { id: 1 }).cuerpo.datos;
+    expect(d.desglose.reduce((s, x) => s + x.horas, 0)).toBeCloseTo(d.horas);
+    expect(llamar('docente', 'DELETE', { id: 1 }).estado).toBe(409);
+    expect(llamar('departamento', 'DELETE', { id: 1 }).cuerpo.codigo).toBe('TIENE_DEPENDENCIAS');
+    const centro = llamar('centro', 'SEARCH_BY', { codigo: 'FCED' }).cuerpo.datos[0];
+    expect(llamar('centro', 'DELETE', { id: centro.id }).cuerpo.mensaje).toMatch(/titulación/);
+    const base = { docente_id: 1, asignatura_id: 1, curso_academico: '2026/27', horas: '7,5' };
+    expect(llamar('docencia', 'ADD', base).estado).toBe(201);
+    expect(llamar('docencia', 'ADD', base).cuerpo.codigo).toBe('DUPLICADO');
+    expect(llamar('docencia', 'ADD', Object.assign({}, base, { curso_academico: '2026/28' })).estado).toBe(422);
+  });
+});

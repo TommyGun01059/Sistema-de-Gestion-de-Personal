@@ -7,7 +7,7 @@ final class AutenticacionTest extends ApiTestCase
         [$estado, $r] = self::api('sistema', 'PING', [], false);
         $this->assertSame(200, $estado);
         $this->assertTrue($r['ok']);
-        $this->assertSame('E1', $r['datos']['entrega']);
+        $this->assertSame(PODSPACE_ENTREGA, $r['datos']['entrega']);
     }
 
     public function testSinTokenDevuelve401(): void

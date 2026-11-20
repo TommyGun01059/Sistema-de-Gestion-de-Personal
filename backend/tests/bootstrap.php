@@ -11,6 +11,7 @@
  */
 require dirname(__DIR__) . '/vendor/autoload.php';
 require __DIR__ . '/ApiTestCase.php';
+require dirname(__DIR__) . '/nucleo/arranque.php';   // autocarga de clases para las pruebas unitarias
 
 $raiz = dirname(__DIR__);
 $bd = getenv('PODSPACE_TEST_BD') ?: 'podspace_test';
@@ -49,7 +50,10 @@ foreach ([
 }
 
 $proc = proc_open(
-    [PHP_BINARY, '-S', "127.0.0.1:{$puerto}", '-t', $raiz],
+    // Mismos límites que PHP trae por defecto en Debian 11 (Apache): así se prueba
+    // que un POD grande cabe en ellos
+    [PHP_BINARY, '-d', 'memory_limit=128M', '-d', 'max_execution_time=30', '-d', 'post_max_size=8M', '-d', 'upload_max_filesize=2M',
+     '-S', "127.0.0.1:{$puerto}", '-t', $raiz],
     [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
     $tuberias,
     $raiz,

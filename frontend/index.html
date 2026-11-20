@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PODSpace</title>
-  <meta name="description" content="PODSpace: inventario y asignación de despachos del profesorado según el POD.">
+  <meta name="description" content="PODSpace: inventario de despachos, POD y censo del profesorado.">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
@@ -17,7 +17,7 @@
     <i class="bi bi-cone-striped me-1" aria-hidden="true"></i>Modo demo: datos ficticios guardados solo en este navegador.
   </div>
 
-  <nav id="barra" class="navbar navbar-expand-lg navbar-dark barra d-none" aria-label="Navegación principal">
+  <nav id="barra" class="navbar navbar-expand-xl navbar-dark barra d-none" aria-label="Navegación principal">
     <div class="container-xl">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#/inicio">
         <img src="img/logo.svg" alt="" width="28" height="28"> PODSpace
@@ -31,10 +31,23 @@
           <li class="nav-item"><a class="nav-link" data-menu="centros" href="#/centros"><i class="bi bi-bank me-1" aria-hidden="true"></i>Centros</a></li>
           <li class="nav-item"><a class="nav-link" data-menu="edificios" href="#/edificios"><i class="bi bi-buildings me-1" aria-hidden="true"></i>Edificios</a></li>
           <li class="nav-item"><a class="nav-link" data-menu="despachos" href="#/despachos"><i class="bi bi-door-open me-1" aria-hidden="true"></i>Despachos</a></li>
+          <li class="nav-item"><a class="nav-link" data-menu="docentes" href="#/docentes"><i class="bi bi-people me-1" aria-hidden="true"></i>Docentes</a></li>
+          <li class="nav-item"><a class="nav-link" data-menu="pod" href="#/pod"><i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>Carga del POD</a></li>
+          <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" type="button" data-menu="catalogos" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-collection me-1" aria-hidden="true"></i>Catálogos</button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#/departamentos"><i class="bi bi-diagram-3 me-2" aria-hidden="true"></i>Departamentos</a></li>
+              <li><a class="dropdown-item" href="#/categorias"><i class="bi bi-award me-2" aria-hidden="true"></i>Categorías</a></li>
+              <li><a class="dropdown-item" href="#/titulaciones"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Titulaciones</a></li>
+              <li><a class="dropdown-item" href="#/asignaturas"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Asignaturas</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#/cargas"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historial de cargas del POD</a></li>
+            </ul>
+          </li>
         </ul>
         <div class="dropdown">
           <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-circle me-1" aria-hidden="true"></i><span id="nombre-usuario"></span>
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i><span id="nombre-usuario" class="nombre-usuario"></span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li class="d-none"><button class="dropdown-item" type="button" id="reiniciar-demo"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Reiniciar datos demo</button></li>
@@ -55,7 +68,9 @@
   <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
   <script src="js/validacion.js"></script>
   <script src="js/paginacion.js"></script>
+  <script src="js/pod.js"></script>
   <script src="js/mock/datos_demo.js"></script>
+  <script src="js/mock/pod_demo.js"></script>
   <script src="js/mock/servidor_mock.js"></script>
   <script src="js/sesion.js"></script>
   <script src="js/api.js"></script>
@@ -66,6 +81,10 @@
   <script src="js/vistas/edificio.js"></script>
   <script src="js/vistas/despachos.js"></script>
   <script src="js/vistas/despacho.js"></script>
+  <script src="js/vistas/censo_catalogos.js"></script>
+  <script src="js/vistas/docentes.js"></script>
+  <script src="js/vistas/docente.js"></script>
+  <script src="js/vistas/cargapod.js"></script>
   <script src="js/vistas/inicio.js"></script>
   <script src="js/vistas/login.js"></script>
   <script src="js/app.js"></script>

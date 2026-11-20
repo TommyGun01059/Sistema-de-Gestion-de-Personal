@@ -27,17 +27,32 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
 - **Nombres** de tablas y columnas.
 - **`puesto`**: no estaba explícito en la planificación. Es lo que permite la vista de ocupación física.
 - **`tipo_ocupante` y `ocupante`** son texto libre.
+- **Censo (E2):**
+  - `docente` se identifica por `identificador`, el campo que traiga el POD (NIF o código interno). Si el cliente usa otro identificador estable, es el que hay que mapear.
+  - `docencia` guarda las horas por docente, asignatura, grupo y **curso académico**, así que varios cursos conviven.
+  - `importacion` guarda el historial de cargas con su informe.
+  - Las categorías iniciales (CU, TU, PCD…) están en la migración 002; ajústelas a las figuras reales de la universidad.
 
-## 4. Frontend y prototipo
+## 4. Formato del POD (E2)
 
-- Las pantallas siguen la navegación del prototipo (Inicio · Centros · Edificios · Despachos).
+- No tenemos todavía una exportación oficial del POD del cliente. La plantilla (`frontend/plantillas/plantilla_pod.csv`) y los alias de columnas (`config.php` → `pod.columnas`) están pensados para que una exportación razonable de e-POD entre sin tocar código.
+- En cuanto el cliente pase un POD real (aunque sea anonimizado):
+  1. cárguelo en el asistente;
+  2. añada en `pod.columnas` las cabeceras que no se reconozcan;
+  3. revise el informe de inconsistencias.
+- Si el POD real trae **una fila por asignatura con varios docentes** en la misma celda, o **créditos en lugar de horas**, hay que adaptar `ImportadorPod::analizar()` (y su réplica en `frontend/js/pod.js`). El resto del flujo no cambia.
+
+## 5. Frontend y prototipo
+
+- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Catálogos.
 - **Revisar** contra los mockups aprobados: textos, orden de columnas y colores (definidos como variables en `css/app.css`).
 - El **modo demo** (`MODO_DEMO: true`) sirve para enseñar el prototipo funcionando sin servidor; el servidor simulado (`js/mock/servidor_mock.js`) reproduce las reglas de la API y sus códigos de error.
 
-## 5. Checklist antes de entregar
+## 6. Checklist antes de entregar
 
 - [ ] Cambiar el nombre de los parámetros o del formato si el esqueleto lo exige, en PHP y en `api.js` a la vez.
 - [ ] Pasar las pruebas: `vendor/bin/phpunit` (API) y `npm test` (frontend).
+- [ ] Probar la carga con un POD real del cliente y revisar el informe de inconsistencias.
 - [ ] Instalar en una Debian 11 limpia con `sudo ./instalar.sh --demo` y hacer el recorrido del manual de usuario.
 - [ ] Comprobar que `config.php` de desarrollo **no** va en el zip (`empaquetar.sh` lo excluye).
 - [ ] Revisar los datos demo: están anonimizados («Docente 001»…), sin nombres reales.

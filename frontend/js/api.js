@@ -12,7 +12,7 @@
 (function (PS) {
   'use strict';
   var CONFIG = window.PODSPACE_CONFIG || {};
-  var ESCRITURA = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT'];
+  var ESCRITURA = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR'];
 
   function ErrorApi(estado, codigo, mensaje, errores) {
     this.name = 'ErrorApi';
@@ -46,7 +46,7 @@
     }).then(function (r) { return tratar(r.estado, r.cuerpo, controlador, accion); });
   }
 
-  function llamarReal(controlador, accion, params) {
+  function llamarReal(controlador, accion, params, opcionesLlamada) {
     var base = CONFIG.API_URL || '../backend/index.php';
     var esEscritura = ESCRITURA.indexOf(accion) !== -1;
     var url = new URL(base, window.location.href);
@@ -69,7 +69,7 @@
     var controladorAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
     if (controladorAbort) {
       opciones.signal = controladorAbort.signal;
-      setTimeout(function () { controladorAbort.abort(); }, CONFIG.TIEMPO_ESPERA_MS || 15000);
+      setTimeout(function () { controladorAbort.abort(); }, (opcionesLlamada && opcionesLlamada.tiempoEspera) || CONFIG.TIEMPO_ESPERA_MS || 15000);
     }
 
     return fetch(url.toString(), opciones).then(function (res) {
@@ -91,8 +91,9 @@
 
   PS.api = {
     modoDemo: function () { return !!CONFIG.MODO_DEMO; },
-    llamar: function (controlador, accion, params) {
-      return CONFIG.MODO_DEMO ? llamarDemo(controlador, accion, params) : llamarReal(controlador, accion, params);
+    /** opcionesLlamada (opcional): { tiempoEspera: ms } para operaciones largas como la carga del POD */
+    llamar: function (controlador, accion, params, opcionesLlamada) {
+      return CONFIG.MODO_DEMO ? llamarDemo(controlador, accion, params) : llamarReal(controlador, accion, params, opcionesLlamada);
     },
     alCaducarSesion: function (fn) { alCaducarSesion = fn; },
 

@@ -5,7 +5,8 @@
  * Uso:  index.php?controlador=<entidad>&action=<ACCION>
  *       Cabecera Authorization: Bearer <token> (salvo auth/LOGIN y sistema/PING)
  *
- * Controladores: auth, sistema, inventario, centro, edificio, planta, despacho, puesto
+ * Controladores E1: auth, sistema, inventario, centro, edificio, planta, despacho, puesto
+ * Controladores E2: censo, importacion, docente, docencia, departamento, categoria, titulacion, asignatura
  * Acciones CRUD: ADD, EDIT, DELETE, SEARCH, SEARCH_BY, SHOWCURRENT
  */
 require __DIR__ . '/nucleo/arranque.php';
@@ -19,9 +20,18 @@ const CONTROLADORES = [
     'planta'     => 'PlantaControlador',
     'despacho'   => 'DespachoControlador',
     'puesto'     => 'PuestoControlador',
+    // E2: POD y censo docente
+    'censo'        => 'CensoControlador',
+    'importacion'  => 'ImportacionControlador',
+    'docente'      => 'DocenteControlador',
+    'docencia'     => 'DocenciaControlador',
+    'departamento' => 'DepartamentoControlador',
+    'categoria'    => 'CategoriaControlador',
+    'titulacion'   => 'TitulacionControlador',
+    'asignatura'   => 'AsignaturaControlador',
 ];
 const ACCIONES_PUBLICAS = ['auth/LOGIN', 'sistema/PING'];
-const ACCIONES_SOLO_POST = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT'];
+const ACCIONES_SOLO_POST = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR'];
 
 $config = [];
 try {

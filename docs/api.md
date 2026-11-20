@@ -1,10 +1,10 @@
-# PODSpace · Referencia de la API (E1)
+# PODSpace · Referencia de la API (E1 + E2)
 
 ## Convenciones
 
 - **Un único punto de entrada:** `index.php?controlador=<entidad>&action=<ACCIÓN>`.
-- **Lecturas** (`SEARCH`, `SEARCH_BY`, `SHOWCURRENT`, `OCUPACION`, `RESUMEN`, `CATALOGOS`, `ME`, `PING`) por `GET`, con los parámetros en la URL. También se aceptan por `POST`.
-- **Escrituras** (`ADD`, `EDIT`, `DELETE`, `LOGIN`, `LOGOUT`) solo por `POST`, con cuerpo JSON (`Content-Type: application/json`). Por `GET` → `405`.
+- **Lecturas** (`SEARCH`, `SEARCH_BY`, `SHOWCURRENT`, `OCUPACION`, `RESUMEN`, `CATALOGOS`, `CURSOS`, `PLANTILLA`, `ME`, `PING`) por `GET`, con los parámetros en la URL. También se aceptan por `POST`.
+- **Escrituras** (`ADD`, `EDIT`, `DELETE`, `LOGIN`, `LOGOUT`, `VALIDAR`, `APLICAR`, `DESCARTAR`) solo por `POST`, con cuerpo JSON (`Content-Type: application/json`). `importacion/VALIDAR` admite también `multipart/form-data`. Por `GET` → `405`.
 - **Autenticación:** cabecera `Authorization: Bearer <token>` en todo salvo `auth/LOGIN` y `sistema/PING`.
 - Respuestas siempre en JSON UTF-8.
 
@@ -30,8 +30,9 @@
 | 401 | `TOKEN_AUSENTE`, `TOKEN_INVALIDO`, `CREDENCIALES_INCORRECTAS` | Sin token; token caducado, cerrado o falso; usuario o clave incorrectos |
 | 404 | `CONTROLADOR_DESCONOCIDO`, `ACCION_DESCONOCIDA`, `NO_ENCONTRADO` | Entidad, acción o registro inexistente |
 | 405 | `METODO_NO_PERMITIDO` | Escritura por `GET` |
-| 409 | `DUPLICADO`, `TIENE_DEPENDENCIAS`, `CAPACIDAD_INSUFICIENTE`, `CAPACIDAD_COMPLETA`, `DESPACHO_OCUPADO`, `PUESTO_EN_USO`, `INTEGRIDAD` | Conflicto con los datos existentes |
+| 409 | `DUPLICADO`, `TIENE_DEPENDENCIAS`, `CAPACIDAD_INSUFICIENTE`, `CAPACIDAD_COMPLETA`, `DESPACHO_OCUPADO`, `PUESTO_EN_USO`, `INTEGRIDAD`, `IMPORTACION_NO_PENDIENTE` | Conflicto con los datos existentes |
 | 422 | `VALIDACION`, `REFERENCIA_INEXISTENTE` | Datos no válidos o referencia a un registro que no existe; `errores` trae un mensaje por campo |
+| 422 | `FICHERO_VACIO`, `FICHERO_NO_VALIDO`, `FICHERO_DEMASIADO_GRANDE`, `FICHERO_NO_RECIBIDO`, `DEMASIADAS_FILAS`, `ESTRUCTURA_INVALIDA`, `SIN_FILAS_VALIDAS`, `DECISION_NO_VALIDA` | Carga del POD (E2). `ESTRUCTURA_INVALIDA` incluye `estructura` (cabecera leída y mapeo) para asignar columnas a mano |
 | 500 | `ERROR_BD`, `ERROR_INTERNO`, `SIN_CONFIGURACION`, `CONFIGURACION_INVALIDA` | Fallo del servidor (el detalle técnico solo se muestra con `depuracion => true`) |
 
 ## Paginación y orden (`SEARCH`, `SEARCH_BY`)
@@ -124,6 +125,79 @@ Si el estado es `libre`, `ocupante` y `tipo_ocupante` se vacían. `ADD` con el d
 - `RESUMEN` → `centros`, `edificios`, `plantas`, `despachos`, `capacidad_total`, `puestos_ocupados`, `puestos_reservados`, `puestos_libres`, `porcentaje_ocupacion`, `por_tipologia[]`, `por_centro[]`.
 - `CATALOGOS` → `tipologias`, `tipos_ocupante`, `estados_puesto` (valor → etiqueta), `capacidad_maxima`, `tam_pagina`, `tam_pagina_maximo`. El frontend construye sus desplegables con esto, así que una tipología nueva en `config.php` aparece sin tocar código.
 
+## E2 · POD y censo docente
+
+### Curso académico
+
+Formato `AAAA/AA` con años consecutivos (`2026/27`). Las acciones de `docente` y `censo/RESUMEN` admiten `curso_academico`; si no se indica, se usa el último curso con POD cargado (o `censo.curso_academico` de `config.php` si aún no hay ninguno).
+
+### `importacion` · carga del POD (RF-02)
+
+| Acción | Entrada | Salida |
+|---|---|---|
+| `PLANTILLA` | — | `campos[]` (`campo`, `etiqueta`, `requerido`, `alias[]`), `separadores`, `modos`, `limites` (`max_bytes`, `max_filas`), `horas_maximas_fila`, `horas_maximas_docente`, `curso_defecto`, `cursos` |
+| `VALIDAR` (POST) | `curso_academico` (opcional si el CSV lo trae), y el fichero: `contenido_base64` + `nombre_fichero` en JSON, o campo `fichero` en `multipart/form-data`. Opcional `mapeo`: `{campo: cabecera o nº de columna}` (`""` = no usar) | `201`. `id`, `estado: "validada"`, `estructura` (codificación, separador, cabecera, mapeo, `columnas_ignoradas`), `resumen` (`filas_total`, `filas_validas`, `filas_rechazadas`, `filas_vacias`, `errores`, `avisos`, `docentes`, `asignaturas`, `titulaciones`, `horas_totales`), `inconsistencias[]` (`fila`, `campo`, `valor`, `motivo`, `nivel`: `error`/`aviso`), `conciliacion`, `vista_previa[]`. **No modifica el censo** |
+| `APLICAR` (POST) | `id`, `modo` (`sustituir` por defecto, o `actualizar`), `decisiones` (opcional) | `filas_cargadas`, `filas_rechazadas`, `filas_reemplazadas`, `docentes`, `horas_totales`, `docentes_nuevos`/`_actualizados`/`_conservados`, `categorias_creadas`, `departamentos_creados`, `titulaciones_creadas`/`_actualizadas`, `asignaturas_creadas`/`_actualizadas`, `valores_asignados`, `centros_sin_asignar` |
+| `DESCARTAR` (POST) | `id` | La carga validada pasa a `descartada` |
+| `SEARCH`, `SEARCH_BY` | Filtros `curso_academico`, `estado` (`validada`/`aplicada`/`descartada`), `q` (fichero). Orden `reciente` (defecto), `fecha`, `curso`, `fichero` | Historial (sin el informe) |
+| `SHOWCURRENT` | `id` | La carga con su informe completo y su `resultado`. Si sigue `validada`, la conciliación se recalcula con el estado actual de la BD |
+
+**Conciliación** (`conciliacion` en VALIDAR):
+
+- `items[]`, cada uno con `clave`, `tipo`, `entidad`, `valor`, `mensaje` y `propuesta`:
+  - `nuevo`: categoría, departamento o titulación que no existe. Incluye `codigo_propuesto` y `candidatos[]` (con `parecido` en %). Decisiones: `{"accion":"crear"}` o `{"accion":"asignar","id":N}`.
+  - `desconocido`: centro que no está en el inventario. Decisiones: `{"accion":"ninguno"}` o `{"accion":"asignar","id":N}`.
+  - `cambios`: docente o titulación ya existentes con otros datos. Incluye `cambios` (`{campo: {actual, nuevo}}`). Decisiones: `{"accion":"actualizar"}` o `{"accion":"conservar"}`.
+- `pendientes`, `docentes_nuevos`, `docentes_existentes`.
+- `reemplazo`: lo que ya hay del curso (`filas_actuales`, `docentes_actuales`, `horas_actuales`) y lo que pasaría en cada modo (`docentes_que_salen`, `horas_que_salen`, `lista_docentes_que_salen`, `horas_actuales_de_los_docentes_del_fichero`).
+
+En `APLICAR`, `decisiones` es un objeto `{clave: decisión}`; las claves que no se envían toman la `propuesta`. La conciliación se recalcula al aplicar y todo va en **una transacción**: si algo falla, no se guarda nada.
+
+El formato del fichero y las reglas de validación están en [formato_pod.md](formato_pod.md).
+
+### `docente` (RF-03)
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `identificador` | texto ≤ 30 | Obligatorio, único, en mayúsculas (`A-Z 0-9 . _ - /`) |
+| `nombre` | texto ≤ 150 | Obligatorio |
+| `email` | texto ≤ 150 | Formato de correo; se guarda en minúsculas |
+| `categoria_id` | id | Obligatorio |
+| `departamento_id` | id | Obligatorio |
+
+- **Filtros:** `departamento_id`, `categoria_id`, `titulacion_id` (imparte en esa titulación en el curso), `centro_id` (ídem por centro), `con_pod` (`si` / `no`), `q` (identificador, nombre, correo).
+- **Orden:** `nombre` (defecto), `identificador`, `categoria`, `departamento`, `horas`.
+- **Filas:** incluyen `categoria_codigo`, `categoria_nombre`, `departamento_codigo`, `departamento_nombre` y, del curso, `horas`, `num_asignaturas`, `titulaciones[]` (códigos) y `curso_academico`.
+- **`SHOWCURRENT`:** añade `desglose[]` (asignatura, titulación, centro, grupo, horas), `por_titulacion[]` (horas y asignaturas por titulación, de más a menos horas) y `cursos[]` (cursos en los que tiene POD).
+- **Borrado:** no se borra si tiene docencia (`409 TIENE_DEPENDENCIAS`).
+
+### `docencia`
+
+Horas de un docente en una asignatura y grupo en un curso. Llega con la carga del POD; aquí se corrige a mano.
+
+- **Campos:** `docente_id`, `asignatura_id`, `curso_academico`, `grupo` (≤ 20, opcional), `horas` (decimal > 0, como mucho `horas_maximas_fila`).
+- **Unicidad:** docente + asignatura + curso + grupo.
+- **Filtros:** `docente_id`, `asignatura_id`, `titulacion_id`, `curso_academico`.
+
+### Catálogos del censo
+
+| Controlador | Campos | Filtros | No se borra si tiene… |
+|---|---|---|---|
+| `departamento` | `codigo` (≤ 20, único), `nombre` (≤ 150) | `q` | docentes |
+| `categoria` | `codigo` (≤ 20, único), `nombre` (≤ 120) | `q` | docentes |
+| `titulacion` | `codigo` (≤ 20, único), `nombre` (≤ 200), `centro_id` (opcional, del inventario) | `centro_id`, `q` | asignaturas |
+| `asignatura` | `codigo` (≤ 30, único), `nombre` (≤ 200), `titulacion_id` | `titulacion_id`, `centro_id`, `q` | docencia |
+
+La migración crea diez categorías habituales: CU, TU, CEU, TEU, PCD, PAD, PAS, PI, INV y VIS. Desde la E2, un `centro` tampoco se borra si tiene titulaciones.
+
+### `censo`
+
+- **`RESUMEN`** (`curso_academico` opcional) devuelve:
+  - `docentes`, `docentes_con_pod`, `docentes_sin_pod`, `horas_totales`, `horas_media`, `departamentos`, `titulaciones`, `asignaturas`;
+  - `por_categoria[]`, `por_departamento[]` y `por_titulacion[]`, con docentes y horas;
+  - `ultima_importacion`, `cursos[]`.
+- **`CURSOS`** devuelve `cursos[]` y `curso_defecto`.
+
 ## Ejemplos con curl
 
 ```bash
@@ -135,7 +209,15 @@ curl -s "$API?controlador=despacho&action=SEARCH_BY&ocupacion=libre&tam_pagina=5
 
 curl -s -X POST "$API?controlador=despacho&action=ADD" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"planta_id":3,"codigo":"1.20","capacidad":2,"tipologia":"compartido"}'
+
+# Carga del POD: validar (multipart) y aplicar aceptando las propuestas
+ID=$(curl -s -X POST "$API?controlador=importacion&action=VALIDAR" -H "Authorization: Bearer $TOKEN" \
+  -F curso_academico=2026/27 -F fichero=@pod.csv | jq .datos.id)
+curl -s -X POST "$API?controlador=importacion&action=APLICAR" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d "{\"id\":$ID,\"modo\":\"sustituir\"}"
 ```
+
+`upload_max_filesize` es 2M por defecto en Debian: para ficheros mayores (hasta `pod.max_bytes`), use JSON con `contenido_base64`, como hace el asistente.
 
 ## CORS
 

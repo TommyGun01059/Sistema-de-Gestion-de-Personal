@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Genera dist/podspace-e1-<versión>.zip listo para entregar.
+# Genera dist/podspace-<entrega>-<versión>.zip listo para entregar.
 # Excluye la configuración de desarrollo y las dependencias (vendor, node_modules).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 VERSION="$(sed -n "s/^define('PODSPACE_VERSION', '\(.*\)');/\1/p" backend/nucleo/arranque.php)"
-NOMBRE="podspace-e1-${VERSION}"
+ENTREGA="$(sed -n "s/^define('PODSPACE_ENTREGA', '\(.*\)');/\1/p" backend/nucleo/arranque.php | tr 'A-Z' 'a-z')"
+NOMBRE="podspace-${ENTREGA}-${VERSION}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

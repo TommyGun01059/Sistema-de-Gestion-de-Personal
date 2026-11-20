@@ -1,0 +1,74 @@
+Curso académico;NIF;Profesor/a;Correo;Categoría profesional;Dpto;Plan de estudios;Facultad;Código asignatura;Materia;Tipo grupo;Horas lectivas
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;P2;22,5
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;P2;45
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;22,5
+2026/27;;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P1;22,5
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P2;30
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;60
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-104;Cálculo;P3;90
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;15
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P1;37,5
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;15
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;22,5
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;T1;30
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P2;30
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P1;90
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P3;15
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;37,5
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;45
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;60
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Dpto. de Informática;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P3;15
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;T1;22,5
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;T1;15
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P1;37,5
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;60
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;T1;90
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;90
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Dpto. de Informática;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;P1;45
+2026/27;D0005;Docente 005;correo-sin-arroba;PAD;Dpto. de Informática;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P9;15
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;T1;22,5
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P3;60
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;30
+2026/27;D0902;Docente 902;;TU;Derecho Público;Grado en Derecho;Facultad de Derecho;GD-101;Derecho Constitucional;P1;30
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P3;37,5
+2026/27;D0901;Docente 901;docente901@ejemplo.edu;Profesor/a Emérito/a;Derecho Público;Grado en Derecho;Facultad de Derecho;GD-102;Derecho Administrativo;T1;45
+2026/27;D0901;Docente 901;docente901@ejemplo.edu;Profesor/a Emérito/a;Derecho Público;Grado en Derecho;Facultad de Derecho;GD-101;Derecho Constitucional;T1;60
+2026/27;D0005;Docente 999 (nombre distinto);docente005@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;P8;90
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;15
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;75
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P3;15
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;60
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;cuarenta
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;T1;15
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;30
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Dpto. de Informática;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;T1;75
+2025/26;D0004;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;45
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Dpto. de Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-302;Física;P1;90
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P2;15
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P3;37,5
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P3;75
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P2;75
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;90
+2026/27;D-00@1;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P3;37,5
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;75
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P2;75
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;15
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P1;30
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;-15
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P1;22,5
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P2;15
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;75
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;T1;22,5
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;15
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;T1;90
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;22,5
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;90
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;45
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;15
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;T1;22,5
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Dpto. de Informática;Grado en Educación Primaria;FCED;GEP-201;Educación Física;T1;15
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Dpto. de Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;15
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Dpto. de Informática;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P2;15
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Dpto. de Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P2;30
+2026/27;D0903;Docente 903;;TU;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-106;Matemáticas;T1;30;columna de más

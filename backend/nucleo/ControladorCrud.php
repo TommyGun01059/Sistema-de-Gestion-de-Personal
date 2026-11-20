@@ -25,7 +25,7 @@ abstract class ControladorCrud extends Controlador
     /** SELECT … FROM tabla t [JOIN …] sin WHERE ni ORDER BY. */
     abstract protected function consulta(): string;
 
-    /** Filtros de SEARCH_BY: parámetro => ['expr' => 'SQL', 'modo' => 'igual'|'like'|'q'|'sql']. */
+    /** Filtros de SEARCH_BY: parámetro => ['expr' => 'SQL', 'modo' => 'igual'|'like'|'q'|'sql'|'cond']. */
     protected function filtros(): array
     {
         return [];
@@ -179,6 +179,11 @@ abstract class ControladorCrud extends Controlador
                         $valores[] = '%' . $this->escaparLike((string)$v) . '%';
                     }
                     $condiciones[] = '(' . implode(' OR ', $partes) . ')';
+                    break;
+                case 'cond':
+                    // Condición SQL propia con un único «?» (p. ej. un EXISTS)
+                    $condiciones[] = $f['sql'];
+                    $valores[] = $v;
                     break;
                 case 'sql':
                     // Filtro con valores cerrados: $f['opciones'][valor] => condición SQL

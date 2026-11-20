@@ -272,6 +272,28 @@
     return valor || '';
   }
 
+  /** 1234.5 → «1.234,5» */
+  function numero(n, decimales) {
+    var v = Number(n || 0);
+    return v.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: decimales === undefined ? 2 : decimales });
+  }
+
+  /** «2026-11-20T16:05:00» → «20/11/2026 16:05» */
+  function fecha(iso) {
+    if (!iso) { return ''; }
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(iso));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] + ':' + m[5] : String(iso);
+  }
+
+  /** Ofrece un texto para descargar como fichero. */
+  function descargar(nombre, texto, tipo) {
+    var url = URL.createObjectURL(new Blob([texto], { type: tipo || 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function debounce(fn, ms) {
     var t;
     return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); };
@@ -279,6 +301,7 @@
 
   PS.ui = {
     esc: esc, crear: crear, toast: toast, confirmar: confirmar, formulario: formulario, paginador: paginador,
-    barraOcupacion: barraOcupacion, cargando: cargando, vacio: vacio, error: error, etiquetaDe: etiquetaDe, debounce: debounce
+    barraOcupacion: barraOcupacion, cargando: cargando, vacio: vacio, error: error, etiquetaDe: etiquetaDe, debounce: debounce,
+    numero: numero, fecha: fecha, descargar: descargar
   };
 })(window.PS = window.PS || {});

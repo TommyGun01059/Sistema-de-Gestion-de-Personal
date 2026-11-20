@@ -1,0 +1,434 @@
+curso_academico;identificador;docente;email;categoria;departamento;titulacion;centro;cod_asignatura;asignatura;grupo;horas
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-104;Cálculo;P3;90
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;T1;22,5
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;T1;90
+2026/27;D0001;Docente 001;docente001@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;15
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P2;15
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;15
+2026/27;D0002;Docente 002;docente002@ejemplo.edu;VIS;Informática;Grado en Educación Primaria;FCED;GEP-201;Educación Física;T1;15
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;90
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P3;15
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;T1;22,5
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;37,5
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P3;37,5
+2026/27;D0003;Docente 003;docente003@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;15
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;45
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;90
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P1;22,5
+2026/27;D0004;Docente 004;docente004@ejemplo.edu;PAD;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;15
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;T1;90
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;75
+2026/27;D0005;Docente 005;docente005@ejemplo.edu;PAD;Informática;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P2;15
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;T1;22,5
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P1;37,5
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;60
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;60
+2026/27;D0006;Docente 006;docente006@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;15
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Informática;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;T1;75
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;75
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;22,5
+2026/27;D0007;Docente 007;docente007@ejemplo.edu;PAD;Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;T1;15
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P3;60
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;90
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Informática;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;P1;45
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;22,5
+2026/27;D0008;Docente 008;docente008@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P3;15
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P1;90
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P1;30
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;75
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P3;37,5
+2026/27;D0009;Docente 009;docente009@ejemplo.edu;TU;Informática;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P3;15
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P1;37,5
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P2;75
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P2;30
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;P2;45
+2026/27;D0010;Docente 010;docente010@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P2;30
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;30
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P2;30
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;45
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P2;30
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P3;75
+2026/27;D0011;Docente 011;docente011@ejemplo.edu;TU;Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;T1;15
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;15
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-302;Física;P1;90
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P2;75
+2026/27;D0012;Docente 012;docente012@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P2;15
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;P2;22,5
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;60
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;T1;30
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;60
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P3;22,5
+2026/27;D0013;Docente 013;docente013@ejemplo.edu;CU;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;15
+2026/27;D0014;Docente 014;docente014@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P3;45
+2026/27;D0014;Docente 014;docente014@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;T1;30
+2026/27;D0014;Docente 014;docente014@ejemplo.edu;PAS;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P2;22,5
+2026/27;D0014;Docente 014;docente014@ejemplo.edu;PAS;Informática;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P1;15
+2026/27;D0015;Docente 015;docente015@ejemplo.edu;PAS;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P2;15
+2026/27;D0015;Docente 015;docente015@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P1;90
+2026/27;D0015;Docente 015;docente015@ejemplo.edu;PAS;Informática;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P1;22,5
+2026/27;D0016;Docente 016;docente016@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;45
+2026/27;D0016;Docente 016;docente016@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P3;15
+2026/27;D0016;Docente 016;docente016@ejemplo.edu;TU;Informática;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;30
+2026/27;D0016;Docente 016;docente016@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;30
+2026/27;D0016;Docente 016;docente016@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;75
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P1;22,5
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P2;45
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P2;45
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P3;37,5
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Grado en Educación Primaria;FCED;GEP-101;Sociología de la Educación;P3;37,5
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;T1;15
+2026/27;D0017;Docente 017;docente017@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;T1;15
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;P2;22,5
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;37,5
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;T1;22,5
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;T1;60
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P1;60
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;15
+2026/27;D0018;Docente 018;docente018@ejemplo.edu;PCD;Informática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P3;22,5
+2026/27;D0019;Docente 019;docente019@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;60
+2026/27;D0019;Docente 019;docente019@ejemplo.edu;TU;Informática;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;P3;60
+2026/27;D0019;Docente 019;docente019@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P2;60
+2026/27;D0019;Docente 019;docente019@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P1;37,5
+2026/27;D0019;Docente 019;docente019@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P2;15
+2026/27;D0020;Docente 020;docente020@ejemplo.edu;PI;Informática;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P1;45
+2026/27;D0020;Docente 020;docente020@ejemplo.edu;PI;Informática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;T1;45
+2026/27;D0020;Docente 020;docente020@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;75
+2026/27;D0020;Docente 020;docente020@ejemplo.edu;PI;Informática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P1;37,5
+2026/27;D0021;Docente 021;docente021@ejemplo.edu;TU;Informática;Grado en Educación Primaria;FCED;GEP-103;Didáctica de las Ciencias;T1;45
+2026/27;D0021;Docente 021;docente021@ejemplo.edu;TU;Informática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P2;75
+2026/27;D0021;Docente 021;docente021@ejemplo.edu;TU;Informática;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;P2;15
+2026/27;D0021;Docente 021;docente021@ejemplo.edu;TU;Informática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;T1;60
+2026/27;D0021;Docente 021;docente021@ejemplo.edu;TU;Informática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;T1;15
+2026/27;D0022;Docente 022;docente022@ejemplo.edu;PAS;Informática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P1;15
+2026/27;D0022;Docente 022;docente022@ejemplo.edu;PAS;Informática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P1;37,5
+2026/27;D0022;Docente 022;docente022@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P2;15
+2026/27;D0022;Docente 022;docente022@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;T1;22,5
+2026/27;D0022;Docente 022;docente022@ejemplo.edu;PAS;Informática;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P1;15
+2026/27;D0023;Docente 023;docente023@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P3;60
+2026/27;D0023;Docente 023;docente023@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;P3;15
+2026/27;D0023;Docente 023;docente023@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P3;15
+2026/27;D0024;Docente 024;docente024@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P2;90
+2026/27;D0024;Docente 024;docente024@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P2;60
+2026/27;D0024;Docente 024;docente024@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;30
+2026/27;D0024;Docente 024;docente024@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;15
+2026/27;D0025;Docente 025;docente025@ejemplo.edu;CU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;45
+2026/27;D0025;Docente 025;docente025@ejemplo.edu;CU;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P2;60
+2026/27;D0025;Docente 025;docente025@ejemplo.edu;CU;Ingeniería de Sistemas y Automática;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P1;22,5
+2026/27;D0025;Docente 025;docente025@ejemplo.edu;CU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P1;22,5
+2026/27;D0025;Docente 025;docente025@ejemplo.edu;CU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;T1;22,5
+2026/27;D0026;Docente 026;docente026@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P2;30
+2026/27;D0026;Docente 026;docente026@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;T1;30
+2026/27;D0026;Docente 026;docente026@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;45
+2026/27;D0026;Docente 026;docente026@ejemplo.edu;PAS;Ingeniería de Sistemas y Automática;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;P2;15
+2026/27;D0027;Docente 027;docente027@ejemplo.edu;PCD;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;T1;90
+2026/27;D0027;Docente 027;docente027@ejemplo.edu;PCD;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-202;Física;P2;60
+2026/27;D0027;Docente 027;docente027@ejemplo.edu;PCD;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P1;75
+2026/27;D0027;Docente 027;docente027@ejemplo.edu;PCD;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;15
+2026/27;D0028;Docente 028;docente028@ejemplo.edu;PI;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P2;30
+2026/27;D0028;Docente 028;docente028@ejemplo.edu;PI;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;90
+2026/27;D0028;Docente 028;docente028@ejemplo.edu;PI;Ingeniería de Sistemas y Automática;Grado en Educación Primaria;FCED;GEP-104;Didáctica de las Ciencias Sociales;P2;60
+2026/27;D0028;Docente 028;docente028@ejemplo.edu;PI;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;P1;15
+2026/27;D0029;Docente 029;docente029@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;P1;37,5
+2026/27;D0029;Docente 029;docente029@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;T1;30
+2026/27;D0029;Docente 029;docente029@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;P2;75
+2026/27;D0029;Docente 029;docente029@ejemplo.edu;TU;Ingeniería de Sistemas y Automática;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;P3;45
+2026/27;D0030;Docente 030;docente030@ejemplo.edu;PAD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P2;22,5
+2026/27;D0030;Docente 030;docente030@ejemplo.edu;PAD;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;T1;45
+2026/27;D0030;Docente 030;docente030@ejemplo.edu;PAD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;T1;15
+2026/27;D0030;Docente 030;docente030@ejemplo.edu;PAD;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-302;Física;T1;37,5
+2026/27;D0030;Docente 030;docente030@ejemplo.edu;PAD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;P3;15
+2026/27;D0031;Docente 031;docente031@ejemplo.edu;TU;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;P1;45
+2026/27;D0031;Docente 031;docente031@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;T1;22,5
+2026/27;D0031;Docente 031;docente031@ejemplo.edu;TU;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P2;90
+2026/27;D0031;Docente 031;docente031@ejemplo.edu;TU;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;P1;37,5
+2026/27;D0031;Docente 031;docente031@ejemplo.edu;TU;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;T1;15
+2026/27;D0032;Docente 032;docente032@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P3;75
+2026/27;D0032;Docente 032;docente032@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P1;75
+2026/27;D0032;Docente 032;docente032@ejemplo.edu;TU;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;P1;30
+2026/27;D0032;Docente 032;docente032@ejemplo.edu;TU;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P2;15
+2026/27;D0033;Docente 033;docente033@ejemplo.edu;PI;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;T1;60
+2026/27;D0033;Docente 033;docente033@ejemplo.edu;PI;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P1;90
+2026/27;D0033;Docente 033;docente033@ejemplo.edu;PI;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;T1;37,5
+2026/27;D0033;Docente 033;docente033@ejemplo.edu;PI;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-104;Cálculo;P1;15
+2026/27;D0033;Docente 033;docente033@ejemplo.edu;PI;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;15
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;T1;90
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-202;Física;P3;15
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;15
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-303;Algoritmos y Estructuras de Datos;T1;30
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-302;Física;T1;37,5
+2026/27;D0034;Docente 034;docente034@ejemplo.edu;TU;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P1;15
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P3;22,5
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P3;22,5
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P1;37,5
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;75
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P3;15
+2026/27;D0035;Docente 035;docente035@ejemplo.edu;PCD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-304;Inteligencia Artificial;P1;30
+2026/27;D0036;Docente 036;docente036@ejemplo.edu;PI;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P2;30
+2026/27;D0036;Docente 036;docente036@ejemplo.edu;PI;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;T1;75
+2026/27;D0036;Docente 036;docente036@ejemplo.edu;PI;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;P3;60
+2026/27;D0036;Docente 036;docente036@ejemplo.edu;PI;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;T1;60
+2026/27;D0036;Docente 036;docente036@ejemplo.edu;PI;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;P1;15
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;15
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P3;22,5
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P3;22,5
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P2;30
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P3;45
+2026/27;D0037;Docente 037;docente037@ejemplo.edu;PAD;Matemáticas;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;T1;22,5
+2026/27;D0038;Docente 038;docente038@ejemplo.edu;PAD;Matemáticas;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P3;45
+2026/27;D0038;Docente 038;docente038@ejemplo.edu;PAD;Matemáticas;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P2;90
+2026/27;D0039;Docente 039;docente039@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;T1;15
+2026/27;D0039;Docente 039;docente039@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P3;22,5
+2026/27;D0039;Docente 039;docente039@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P1;15
+2026/27;D0039;Docente 039;docente039@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P2;37,5
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P2;60
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P1;45
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P2;30
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Educación Primaria;FCED;GEP-103;Didáctica de las Ciencias;P3;37,5
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P2;15
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P2;22,5
+2026/27;D0040;Docente 040;docente040@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P2;15
+2026/27;D0041;Docente 041;docente041@ejemplo.edu;PI;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P3;75
+2026/27;D0041;Docente 041;docente041@ejemplo.edu;PI;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;P3;60
+2026/27;D0041;Docente 041;docente041@ejemplo.edu;PI;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;P1;22,5
+2026/27;D0041;Docente 041;docente041@ejemplo.edu;PI;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P3;22,5
+2026/27;D0041;Docente 041;docente041@ejemplo.edu;PI;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-202;Física;T1;30
+2026/27;D0042;Docente 042;docente042@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-204;Sistemas Operativos;P2;22,5
+2026/27;D0042;Docente 042;docente042@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;T1;22,5
+2026/27;D0042;Docente 042;docente042@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P3;75
+2026/27;D0042;Docente 042;docente042@ejemplo.edu;TU;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;P1;75
+2026/27;D0043;Docente 043;docente043@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;T1;60
+2026/27;D0043;Docente 043;docente043@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;T1;45
+2026/27;D0043;Docente 043;docente043@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;T1;15
+2026/27;D0044;Docente 044;docente044@ejemplo.edu;PAS;Estadística e Investigación Operativa;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;T1;90
+2026/27;D0045;Docente 045;docente045@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P3;22,5
+2026/27;D0045;Docente 045;docente045@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;P1;75
+2026/27;D0045;Docente 045;docente045@ejemplo.edu;PCD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-101;Programación I;P1;45
+2026/27;D0045;Docente 045;docente045@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P1;60
+2026/27;D0045;Docente 045;docente045@ejemplo.edu;PCD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-203;Bases de Datos;T1;30
+2026/27;D0046;Docente 046;docente046@ejemplo.edu;PAS;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-302;Física;P2;22,5
+2026/27;D0046;Docente 046;docente046@ejemplo.edu;PAS;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;P1;45
+2026/27;D0046;Docente 046;docente046@ejemplo.edu;PAS;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;15
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Máster en Ingeniería Informática;ESEI;MII-202;Ingeniería de Datos;P3;30
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P2;45
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;T1;37,5
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;T1;60
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-302;Sistemas de Información Geográfica;P3;45
+2026/27;D0047;Docente 047;docente047@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-202;Física;P3;15
+2026/27;D0048;Docente 048;docente048@ejemplo.edu;PAD;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P2;45
+2026/27;D0048;Docente 048;docente048@ejemplo.edu;PAD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-202;Física;P3;90
+2026/27;D0048;Docente 048;docente048@ejemplo.edu;PAD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;P2;15
+2026/27;D0048;Docente 048;docente048@ejemplo.edu;PAD;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;T1;15
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;P3;22,5
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;T1;45
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;T1;22,5
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-302;Ingeniería del Software;P3;15
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P2;37,5
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Educación Infantil;FCED;GEI-204;Prácticum I;P1;15
+2026/27;D0049;Docente 049;docente049@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P1;30
+2026/27;D0050;Docente 050;docente050@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;P3;90
+2026/27;D0050;Docente 050;docente050@ejemplo.edu;PCD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;T1;45
+2026/27;D0050;Docente 050;docente050@ejemplo.edu;PCD;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-401;Sistemas Inteligentes;P1;37,5
+2026/27;D0050;Docente 050;docente050@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;P1;15
+2026/27;D0050;Docente 050;docente050@ejemplo.edu;PCD;Física Aplicada;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;T1;15
+2026/27;D0051;Docente 051;docente051@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;T1;60
+2026/27;D0051;Docente 051;docente051@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;P1;37,5
+2026/27;D0051;Docente 051;docente051@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;T1;22,5
+2026/27;D0051;Docente 051;docente051@ejemplo.edu;TU;Física Aplicada;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P2;30
+2026/27;D0051;Docente 051;docente051@ejemplo.edu;TU;Física Aplicada;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;P2;60
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P1;30
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P1;45
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;P2;37,5
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P2;30
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;T1;37,5
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;T1;15
+2026/27;D0052;Docente 052;docente052@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P2;15
+2026/27;D0053;Docente 053;docente053@ejemplo.edu;CU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P3;60
+2026/27;D0053;Docente 053;docente053@ejemplo.edu;CU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P2;90
+2026/27;D0053;Docente 053;docente053@ejemplo.edu;CU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;T1;60
+2026/27;D0054;Docente 054;docente054@ejemplo.edu;PAS;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P2;75
+2026/27;D0054;Docente 054;docente054@ejemplo.edu;PAS;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P3;37,5
+2026/27;D0055;Docente 055;docente055@ejemplo.edu;INV;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P3;22,5
+2026/27;D0056;Docente 056;docente056@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ingeniería Informática;ESEI;GII-201;Estadística;T1;37,5
+2026/27;D0056;Docente 056;docente056@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P1;90
+2026/27;D0056;Docente 056;docente056@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;T1;90
+2026/27;D0056;Docente 056;docente056@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P1;22,5
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P3;37,5
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P1;90
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P2;22,5
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P1;15
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;P2;45
+2026/27;D0057;Docente 057;docente057@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P2;22,5
+2026/27;D0058;Docente 058;docente058@ejemplo.edu;PAS;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;T1;75
+2026/27;D0058;Docente 058;docente058@ejemplo.edu;PAS;Química Analítica y Alimentaria;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P2;22,5
+2026/27;D0058;Docente 058;docente058@ejemplo.edu;PAS;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;T1;15
+2026/27;D0059;Docente 059;docente059@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P2;45
+2026/27;D0059;Docente 059;docente059@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P2;90
+2026/27;D0059;Docente 059;docente059@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;P1;30
+2026/27;D0059;Docente 059;docente059@ejemplo.edu;TU;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P1;37,5
+2026/27;D0060;Docente 060;docente060@ejemplo.edu;VIS;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;T1;15
+2026/27;D0060;Docente 060;docente060@ejemplo.edu;VIS;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P2;15
+2026/27;D0060;Docente 060;docente060@ejemplo.edu;VIS;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;T1;15
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;P1;37,5
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P1;15
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;T1;75
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;T1;30
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;P1;15
+2026/27;D0061;Docente 061;docente061@ejemplo.edu;PCD;Química Analítica y Alimentaria;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P1;22,5
+2026/27;D0062;Docente 062;docente062@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;T1;60
+2026/27;D0062;Docente 062;docente062@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Máster en Ingeniería Informática;ESEI;MII-201;Ciberseguridad Avanzada;P1;15
+2026/27;D0062;Docente 062;docente062@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P3;15
+2026/27;D0062;Docente 062;docente062@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P3;90
+2026/27;D0062;Docente 062;docente062@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;P1;30
+2026/27;D0063;Docente 063;docente063@ejemplo.edu;PAS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;P1;37,5
+2026/27;D0063;Docente 063;docente063@ejemplo.edu;PAS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-204;Gestión de Residuos;T1;37,5
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P3;15
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;P2;45
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P3;75
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Máster en Ingeniería Informática;ESEI;MII-103;Aprendizaje Automático;T1;37,5
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P3;22,5
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P2;15
+2026/27;D0064;Docente 064;docente064@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P2;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P1;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;T1;30
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P1;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-203;Evaluación de Impacto Ambiental;P1;37,5
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Educación Primaria;FCED;GEP-101;Sociología de la Educación;P2;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P3;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;P3;15
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Máster en Ingeniería Informática;ESEI;MII-102;Arquitecturas Cloud;P1;60
+2026/27;D0065;Docente 065;docente065@ejemplo.edu;PI;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-302;Sistemas de Información Geográfica;P2;30
+2026/27;D0066;Docente 066;docente066@ejemplo.edu;PCD;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P1;90
+2026/27;D0066;Docente 066;docente066@ejemplo.edu;PCD;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;P1;22,5
+2026/27;D0066;Docente 066;docente066@ejemplo.edu;PCD;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;T1;90
+2026/27;D0066;Docente 066;docente066@ejemplo.edu;PCD;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P1;37,5
+2026/27;D0067;Docente 067;docente067@ejemplo.edu;VIS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-104;Análisis de Alimentos;P2;22,5
+2026/27;D0067;Docente 067;docente067@ejemplo.edu;VIS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-203;Higiene Alimentaria;P2;15
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;T1;15
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;P3;22,5
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P2;37,5
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-101;Química General;P3;15
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P1;15
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-104;Química Ambiental;T1;22,5
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;T1;30
+2026/27;D0068;Docente 068;docente068@ejemplo.edu;CU;Biología Vegetal y Ciencias del Suelo;Grado en Ingeniería Informática;ESEI;GII-202;Física;T1;15
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-102;Bioquímica;P1;45
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-301;Ecología;P1;37,5
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-102;Edafología;P1;60
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P1;30
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P3;22,5
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-204;Matemáticas;P3;15
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencias Ambientales;FCIEN;GCA-202;Matemáticas;P2;15
+2026/27;D0069;Docente 069;docente069@ejemplo.edu;TU;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-301;Estadística Aplicada;P2;15
+2026/27;D0070;Docente 070;docente070@ejemplo.edu;PAS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;T1;60
+2026/27;D0070;Docente 070;docente070@ejemplo.edu;PAS;Biología Vegetal y Ciencias del Suelo;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-201;Tecnología Alimentaria;P2;22,5
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;T1;37,5
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-101;Sociología de la Educación;P2;60
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P3;15
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P3;30
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-104;Expresión Plástica;P3;45
+2026/27;D0071;Docente 071;docente071@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P2;15
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-104;Expresión Plástica;P3;30
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P1;30
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Ciencias Ambientales;FCIEN;GCA-101;Biología;P3;60
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;T1;75
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-204;Prácticum I;P1;15
+2026/27;D0072;Docente 072;docente072@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P1;15
+2026/27;D0073;Docente 073;docente073@ejemplo.edu;CU;Didácticas Especiales;Grado en Ciencias Ambientales;FCIEN;GCA-302;Sistemas de Información Geográfica;P2;37,5
+2026/27;D0073;Docente 073;docente073@ejemplo.edu;CU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-102;Organización Escolar;T1;15
+2026/27;D0073;Docente 073;docente073@ejemplo.edu;CU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-203;Didáctica de las Matemáticas;T1;15
+2026/27;D0073;Docente 073;docente073@ejemplo.edu;CU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;T1;90
+2026/27;D0073;Docente 073;docente073@ejemplo.edu;CU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P1;45
+2026/27;D0074;Docente 074;docente074@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;T1;75
+2026/27;D0074;Docente 074;docente074@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;P2;37,5
+2026/27;D0074;Docente 074;docente074@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;P2;75
+2026/27;D0074;Docente 074;docente074@ejemplo.edu;PCD;Didácticas Especiales;Grado en Ciencias Ambientales;FCIEN;GCA-201;Física del Medio;P1;15
+2026/27;D0074;Docente 074;docente074@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P3;15
+2026/27;D0075;Docente 075;docente075@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-104;Didáctica de las Ciencias Sociales;P2;45
+2026/27;D0075;Docente 075;docente075@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;P1;60
+2026/27;D0075;Docente 075;docente075@ejemplo.edu;PCD;Didácticas Especiales;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;T1;37,5
+2026/27;D0075;Docente 075;docente075@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;P3;60
+2026/27;D0076;Docente 076;docente076@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-204;Prácticum I;T1;37,5
+2026/27;D0076;Docente 076;docente076@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;P2;90
+2026/27;D0076;Docente 076;docente076@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-101;Psicología del Desarrollo;P3;45
+2026/27;D0076;Docente 076;docente076@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P3;45
+2026/27;D0077;Docente 077;docente077@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-104;Didáctica de las Ciencias Sociales;P2;60
+2026/27;D0077;Docente 077;docente077@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P2;60
+2026/27;D0077;Docente 077;docente077@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P2;60
+2026/27;D0077;Docente 077;docente077@ejemplo.edu;PCD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-203;Didáctica de las Matemáticas;T1;37,5
+2026/27;D0078;Docente 078;docente078@ejemplo.edu;VIS;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-101;Sociología de la Educación;T1;37,5
+2026/27;D0079;Docente 079;docente079@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;T1;15
+2026/27;D0079;Docente 079;docente079@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P2;75
+2026/27;D0079;Docente 079;docente079@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-104;Expresión Plástica;P3;45
+2026/27;D0079;Docente 079;docente079@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P3;15
+2026/27;D0079;Docente 079;docente079@ejemplo.edu;PAD;Didácticas Especiales;Grado en Ingeniería Informática;ESEI;GII-102;Programación II;T1;15
+2026/27;D0080;Docente 080;docente080@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P2;45
+2026/27;D0080;Docente 080;docente080@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-102;Organización Escolar;P2;90
+2026/27;D0080;Docente 080;docente080@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;T1;15
+2026/27;D0080;Docente 080;docente080@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-201;Educación Física;T1;22,5
+2026/27;D0080;Docente 080;docente080@ejemplo.edu;PAD;Didácticas Especiales;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;T1;15
+2026/27;D0081;Docente 081;docente081@ejemplo.edu;PAD;Didácticas Especiales;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P1;90
+2026/27;D0081;Docente 081;docente081@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P3;45
+2026/27;D0081;Docente 081;docente081@ejemplo.edu;PAD;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P2;15
+2026/27;D0082;Docente 082;docente082@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P2;15
+2026/27;D0082;Docente 082;docente082@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P2;75
+2026/27;D0082;Docente 082;docente082@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P1;45
+2026/27;D0082;Docente 082;docente082@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-102;Organización Escolar;P3;60
+2026/27;D0082;Docente 082;docente082@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P3;15
+2026/27;D0083;Docente 083;docente083@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P1;75
+2026/27;D0083;Docente 083;docente083@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;P1;37,5
+2026/27;D0083;Docente 083;docente083@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P3;90
+2026/27;D0083;Docente 083;docente083@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;15
+2026/27;D0084;Docente 084;docente084@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;37,5
+2026/27;D0084;Docente 084;docente084@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-101;Sociología de la Educación;P3;60
+2026/27;D0084;Docente 084;docente084@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P2;37,5
+2026/27;D0084;Docente 084;docente084@ejemplo.edu;TU;Didácticas Especiales;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P2;75
+2026/27;D0084;Docente 084;docente084@ejemplo.edu;TU;Didácticas Especiales;Grado en Ingeniería Informática;ESEI;GII-301;Redes de Computadores;T1;22,5
+2026/27;D0085;Docente 085;docente085@ejemplo.edu;INV;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-204;Prácticum I;P1;30
+2026/27;D0085;Docente 085;docente085@ejemplo.edu;INV;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-201;Educación Física;T1;15
+2026/27;D0086;Docente 086;docente086@ejemplo.edu;PI;Análisis e Intervención Psicosocioeducativa;Grado en Ingeniería Informática;ESEI;GII-103;Matemática Discreta;P2;60
+2026/27;D0086;Docente 086;docente086@ejemplo.edu;PI;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;T1;30
+2026/27;D0086;Docente 086;docente086@ejemplo.edu;PI;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;T1;90
+2026/27;D0086;Docente 086;docente086@ejemplo.edu;PI;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P2;45
+2026/27;D0086;Docente 086;docente086@ejemplo.edu;PI;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-102;Organización Escolar;P3;22,5
+2026/27;D0087;Docente 087;docente087@ejemplo.edu;PAD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P3;75
+2026/27;D0087;Docente 087;docente087@ejemplo.edu;PAD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-202;Didáctica de la Lengua;P2;37,5
+2026/27;D0087;Docente 087;docente087@ejemplo.edu;PAD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-203;Didáctica de las Matemáticas;P3;15
+2026/27;D0087;Docente 087;docente087@ejemplo.edu;PAD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P2;22,5
+2026/27;D0087;Docente 087;docente087@ejemplo.edu;PAD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;P2;30
+2026/27;D0088;Docente 088;docente088@ejemplo.edu;PCD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P2;15
+2026/27;D0088;Docente 088;docente088@ejemplo.edu;PCD;Análisis e Intervención Psicosocioeducativa;Máster en Ingeniería Informática;ESEI;MII-101;Dirección de Proyectos;T1;22,5
+2026/27;D0088;Docente 088;docente088@ejemplo.edu;PCD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-101;Psicología del Desarrollo;P1;60
+2026/27;D0088;Docente 088;docente088@ejemplo.edu;PCD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;T1;90
+2026/27;D0088;Docente 088;docente088@ejemplo.edu;PCD;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P2;30
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;P1;37,5
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;P3;22,5
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-202;Nutrición;T1;45
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P2;37,5
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-104;Didáctica de las Ciencias Sociales;P3;37,5
+2026/27;D0089;Docente 089;docente089@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;T1;30
+2026/27;D0090;Docente 090;docente090@ejemplo.edu;VIS;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;P2;15
+2026/27;D0090;Docente 090;docente090@ejemplo.edu;VIS;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-204;Prácticum I;P3;15
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-201;Didáctica de la Lengua;P1;15
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-201;Educación Física;P1;30
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-102;Didáctica General;P2;37,5
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-104;Expresión Plástica;T1;45
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;P2;45
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P3;37,5
+2026/27;D0091;Docente 091;docente091@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-102;Organización Escolar;P1;22,5
+2026/27;D0092;Docente 092;docente092@ejemplo.edu;PAS;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-103;Didáctica de las Ciencias;P3;30
+2026/27;D0092;Docente 092;docente092@ejemplo.edu;PAS;Análisis e Intervención Psicosocioeducativa;Grado en Ingeniería Informática;ESEI;GII-402;Seguridad Informática;P3;22,5
+2026/27;D0092;Docente 092;docente092@ejemplo.edu;PAS;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-301;Prácticum II;P1;22,5
+2026/27;D0093;Docente 093;docente093@ejemplo.edu;INV;Análisis e Intervención Psicosocioeducativa;Máster en Ingeniería Informática;ESEI;MII-104;Sistemas Distribuidos;T1;15
+2026/27;D0093;Docente 093;docente093@ejemplo.edu;INV;Análisis e Intervención Psicosocioeducativa;Grado en Ciencia y Tecnología de los Alimentos;FCIEN;GCTA-103;Microbiología;P3;30
+2026/27;D0093;Docente 093;docente093@ejemplo.edu;INV;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-203;Didáctica de las Matemáticas;T1;15
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-101;Psicología del Desarrollo;T1;15
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-203;Didáctica de las Matemáticas;P2;60
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Ciencias Ambientales;FCIEN;GCA-103;Botánica;P1;37,5
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-104;Expresión Plástica;T1;30
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-201;Educación Física;T1;30
+2026/27;D0094;Docente 094;docente094@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-104;Didáctica de las Ciencias Sociales;T1;75
+2026/27;D0095;Docente 095;docente095@ejemplo.edu;VIS;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;45
+2026/27;D0096;Docente 096;docente096@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-202;Didáctica de las Matemáticas;P2;37,5
+2026/27;D0096;Docente 096;docente096@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Primaria;FCED;GEP-204;Inclusión Educativa;P2;45
+2026/27;D0096;Docente 096;docente096@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-103;Expresión Musical;T1;90
+2026/27;D0096;Docente 096;docente096@ejemplo.edu;TU;Análisis e Intervención Psicosocioeducativa;Grado en Educación Infantil;FCED;GEI-203;Atención a la Diversidad;T1;60

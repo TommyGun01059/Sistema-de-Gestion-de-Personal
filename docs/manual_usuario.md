@@ -1,6 +1,9 @@
-# PODSpace · Manual de usuario (E1)
+# PODSpace · Manual de usuario (E1 + E2)
 
-Destinatario: **responsable de espacios** del centro. En la E1 la aplicación mantiene el inventario físico (centros, edificios, plantas, despachos) y la ocupación de cada despacho puesto a puesto.
+Destinatario: **responsable de espacios** del centro. La aplicación mantiene:
+
+- **E1:** el inventario físico (centros, edificios, plantas y despachos) y la ocupación de cada despacho puesto a puesto.
+- **E2:** el **POD**, que se carga desde un CSV, y el **censo docente** que sale de él: profesorado, categorías, departamentos, titulaciones, asignaturas y horas lectivas.
 
 ## 1. Acceso
 
@@ -17,6 +20,12 @@ En el **modo demo** la pantalla muestra las credenciales (`demo` / `demo1234`) y
 - **Indicadores**: centros, edificios, despachos, puestos (capacidad total), puestos libres y porcentaje de ocupación.
 - **Ocupación por centro**: puestos ocupados sobre capacidad en cada centro. Pulse el código del centro para ver sus despachos.
 - **Despachos por tipología**: número de despachos y puestos de cada tipología.
+- **Censo docente** del último curso con POD:
+  - docentes en el censo, con y sin POD;
+  - horas lectivas, total y media por docente;
+  - horas por titulación (pulse una para ver sus docentes);
+  - docentes por categoría;
+  - enlace a la última carga del POD.
 
 ## 3. Centros, edificios y plantas
 
@@ -66,13 +75,109 @@ Pulse un puesto para cambiar su estado o su ocupante. Un puesto ocupado necesita
 
 Un despacho con puestos ocupados o reservados **no se puede borrar**.
 
-## 6. En el móvil
+## 6. Carga del POD (E2)
+
+El menú **Carga del POD** abre un asistente de cuatro pasos. Lo que se vaya a cargar **no toca el censo hasta el último paso**. Una carga validada que no se termina queda pendiente en el historial, y se puede retomar o descartar.
+
+### Paso 1 · Fichero y columnas
+
+![Elegir el fichero y las columnas](img/10-carga-fichero.png)
+
+1. Escriba el **curso académico** (`2026/27`). Si el fichero trae la columna de curso, se propone sola.
+2. Arrastre el CSV a la zona punteada o púlsela para elegirlo. La aplicación detecta la codificación (también la de Excel) y el separador.
+3. Revise **Columnas del fichero**. Cada dato del POD se ha emparejado con una columna por el nombre de la cabecera. Si alguno no cuadra, elíjalo en el desplegable; debajo se ve un ejemplo del valor. Las obligatorias están marcadas con un asterisco.
+4. Compruebe la **vista previa** y pulse **Validar el fichero**.
+
+*Descargar plantilla* baja un CSV con las columnas esperadas. *Probar con el POD de ejemplo* y *Probar con un POD con errores* cargan ficheros de demostración. El formato completo está en [formato_pod.md](formato_pod.md).
+
+### Paso 2 · Validación e informe de inconsistencias
+
+![Informe de inconsistencias](img/11-carga-validacion.png)
+
+- Los **indicadores** dan las filas leídas, válidas, rechazadas y con aviso, y los docentes y horas que se van a cargar.
+- El **informe** muestra, por cada problema, la **fila** del fichero (la misma que en Excel), el **campo**, el **valor** y el **motivo**.
+  - **Error:** la fila no se carga.
+  - **Aviso:** la fila se carga, pero conviene revisarla.
+  - Se puede filtrar y descargar en CSV para corregir el fichero.
+- *Vista previa del censo* enseña los primeros docentes con sus horas.
+
+Si hay filas rechazadas, puede corregir el fichero y **subir otro**, o **continuar** sin ellas.
+
+### Paso 3 · Conciliación
+
+![Conciliación](img/12-carga-conciliacion.png)
+
+La aplicación compara el POD con lo que ya hay y **ya trae elegida la opción más probable**. Solo hay que cambiar lo que no sea correcto:
+
+- **Valores que no están en el censo:** categoría, departamento o titulación.
+  - Si es el mismo con otro nombre (p. ej. «Dpto. de Informática»), elija el existente (*Es INFORMATICA…*). Se ordenan por parecido.
+  - Si es nuevo, se crea con el código propuesto, que se puede cambiar después en *Catálogos*.
+- **Centros que no están en el inventario:** elija el equivalente o deje la titulación sin centro. Los centros se crean en *Centros* (E1), no desde el POD.
+- **Datos distintos de los del censo:** un docente con otro nombre, correo, categoría o departamento. *Actualizar con el POD* o *Conservar lo del censo*, uno a uno o todos a la vez.
+- **Qué hacer con el POD que ya hay del curso:**
+  - *Sustituir todo el POD del curso* es lo normal con el POD completo. Si algún docente se fuera a quedar sin horas, se avisa y se puede ver la lista.
+  - *Actualizar solo los docentes del fichero* es para un POD parcial, por ejemplo el de un departamento.
+
+Pulse **Cargar el POD** y confirme. La carga es **todo o nada**: si algo falla, no se guarda ningún cambio.
+
+### Paso 4 · Resultado
+
+![Resultado de la carga](img/13-carga-resultado.png)
+
+Resume lo que se ha hecho:
+
+- filas cargadas y rechazadas;
+- docentes nuevos, actualizados y conservados;
+- categorías, departamentos, titulaciones y asignaturas creadas;
+- valores asignados a registros existentes.
+
+Desde aquí se va al censo o al informe.
+
+### Historial de cargas
+
+![Historial](img/14-historial.png)
+
+*Catálogos → Historial de cargas del POD* lista cada fichero con su fecha, usuario, curso, estado (pendiente, aplicada o descartada), filas y horas. El ojo abre el **informe completo**. Si la carga está pendiente, abre el asistente en el paso 2 para terminarla o descartarla.
+
+## 7. Censo docente (E2)
+
+![Censo docente](img/08-docentes.png)
+
+**Docentes** muestra el profesorado con su categoría, departamento, titulaciones en las que imparte y horas del curso.
+
+- **Filtros:**
+  - **curso** (por defecto, el último con POD);
+  - departamento, categoría y titulación;
+  - **POD**: *Con POD* o *Sin POD*, para los docentes del censo sin horas en el curso;
+  - búsqueda por nombre, identificador o correo.
+- **Ordenar** por cualquier columna, por ejemplo por horas.
+- **Nuevo docente**, **editar** y **borrar**. Un docente con horas en el POD no se puede borrar: quite antes su docencia.
+
+### Ficha del docente
+
+![Ficha del docente](img/09-docente.png)
+
+- Datos del docente y **selector de curso**.
+- **Horas por titulación**, con el peso de cada una sobre su total.
+- **Docencia del POD**: asignaturas, grupos y horas. Se puede **añadir**, **editar** o **quitar** a mano, por ejemplo para corregir un error del POD sin volver a cargarlo. Las horas admiten coma (`22,5`).
+
+### Catálogos
+
+En el menú **Catálogos**:
+
+- **Departamentos** y **Categorías**: el ojo lleva a sus docentes.
+- **Titulaciones**: con el centro que las imparte. Se puede corregir el centro si quedó sin asignar.
+- **Asignaturas**: filtrables por centro y titulación.
+
+Se crean solos al cargar el POD, pero se pueden ajustar: renombrar, corregir códigos o asignar el centro de una titulación. No se puede borrar lo que tiene dependencias (un departamento con docentes, una titulación con asignaturas…). Tampoco un **centro** que imparte titulaciones.
+
+## 8. En el móvil
 
 ![Vista móvil](img/07-movil.png)
 
-El menú se recoge en el botón ☰, los filtros en el botón **Filtros** y las tablas se desplazan en horizontal.
+El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filtros en el botón **Filtros** y las tablas se desplazan en horizontal. El asistente de carga también funciona en el móvil.
 
-## 7. Mensajes de error frecuentes
+## 9. Mensajes de error frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -81,3 +186,6 @@ El menú se recoge en el botón ☰, los filtros en el botón **Filtros** y las 
 | «No se puede borrar … porque tiene …» | Borre o mueva antes lo que contiene |
 | «No se puede bajar la capacidad a …» | Libere puestos antes de reducirla |
 | «No se puede contactar con la API» | El servidor no responde: avise al administrador |
+| «Faltan columnas obligatorias…» (carga del POD) | Asigne la columna a mano en el paso 1 o revise la cabecera del CSV |
+| «El fichero ocupa … y el máximo es …» | Divida el POD o pida al administrador que suba `pod.max_bytes` |
+| «Esta carga ya está aplicada» | La carga ya se hizo: si quiere repetirla, vuelva a subir el fichero |
