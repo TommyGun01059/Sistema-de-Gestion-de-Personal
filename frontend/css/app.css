@@ -108,6 +108,59 @@ details > summary.card-header { cursor: pointer; list-style-position: inside; }
 del { color: #8a1c1c; } ins { color: #1d6b3f; text-decoration: none; font-weight: 600; }
 @media (max-width: 575.98px) { .columnas-lista { columns: 1; } }
 
+/* E3 · Ocupación por clase y mayoría docente (color + icono + trama, nunca solo color) */
+:root {
+  --ps-c-pod: #1f6fb2; --ps-c-inv: #7b4fa8; --ps-c-sinpod: #6c757d; --ps-c-res: #e0a100; --ps-c-libre: #2e8b57;
+}
+.barra-clases { display: flex; height: .8rem; min-width: 7rem; border-radius: .25rem; overflow: hidden; background: #e7ebf0; }
+.barra-clases .seg { display: block; height: 100%; }
+.seg-docente_pod { background: var(--ps-c-pod); }
+.seg-investigador { background: repeating-linear-gradient(45deg, var(--ps-c-inv) 0 3px, #a587c6 3px 6px); }
+.seg-sin_pod { background: repeating-linear-gradient(90deg, var(--ps-c-sinpod) 0 2px, #a3aab1 2px 4px); }
+.seg-reservado { background: repeating-linear-gradient(-45deg, var(--ps-c-res) 0 3px, #f2cf6b 3px 6px); }
+.seg-libre { background: #cfe9da; box-shadow: inset 0 0 0 1px var(--ps-c-libre); }
+.barra-clases .seg + .seg { border-left: 1px solid #fff; }
+.leyenda-clases { flex-wrap: wrap; gap: .35rem .9rem; }
+.leyenda-clases .muestra { display: inline-block; width: .9rem; height: .7rem; border-radius: .15rem; vertical-align: -1px; margin-right: .25rem; }
+.col-reparto { width: 11rem; }
+/* Los textos solo para lector de pantalla (posición absoluta) no deben escaparse del contenedor con scroll */
+.table-responsive { position: relative; }
+/* Entre 1200 y 1500 px el menú completo no cabe con iconos: se quitan y se estrecha el usuario */
+@media (min-width: 1200px) and (max-width: 1499.98px) {
+  .barra .navbar-nav .nav-link > .bi { display: none; }
+  .barra .navbar-nav .nav-link { padding-left: .45rem; padding-right: .45rem; }
+  .barra .navbar-brand { margin-right: .5rem; }
+  .nombre-usuario { max-width: 8rem; }
+}
+.tabla-ocupacion th, .tabla-ocupacion td { white-space: nowrap; }
+.tabla-ocupacion tfoot th, .tabla-ocupacion tfoot td { font-weight: 700; border-top: 2px solid #c4ccd6; }
+.clase { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; padding: .15rem .45rem; border-radius: 1rem; border: 1px solid; white-space: nowrap; }
+.clase-docente_pod { color: #174f80; border-color: #9cc3e4; background: #eaf3fb; }
+.clase-investigador { color: #5b3680; border-color: #c9b4df; background: #f4eefa; }
+.clase-sin_pod { color: #495057; border-color: #c5cad0; background: #f1f3f5; }
+.clase-reservado { color: #7a5600; border-color: #f0d58a; background: #fff8e1; }
+.clase-libre { color: #1e6b43; border-color: #a7d7bb; background: #edf8f1; }
+.desajuste { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; color: #8a3b00; background: #fff1e6;
+  border: 1px solid #f5c39b; border-radius: .3rem; padding: .1rem .4rem; white-space: nowrap; }
+.lista-desajustes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); column-gap: 2rem; }
+.lista-desajustes li { display: flex; justify-content: space-between; align-items: center; padding: .3rem 0; border-bottom: 1px solid #eef1f4; }
+.balance { font-weight: 600; font-variant-numeric: tabular-nums; color: #1e6b43; }
+.balance-falta { color: #a12a1c; }
+.balance .bi { margin-right: .15rem; }
+.estado-despacho { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.estado-despacho::before { font-family: bootstrap-icons; margin-right: .25rem; }
+.estado-libre { color: #1e6b43; } .estado-libre::before { content: "\F28A"; }
+.estado-parcial { color: #1d5f8c; } .estado-parcial::before { content: "\F288"; }
+.estado-completo { color: #495057; } .estado-completo::before { content: "\F26B"; }
+button.kpi { text-align: left; width: 100%; }
+.kpi-boton[aria-pressed="true"] { border-color: var(--ps-primario); box-shadow: 0 0 0 .15rem rgba(31, 78, 121, .2); }
+.kpi-docente_pod { border-left: 4px solid var(--ps-c-pod); }
+.kpi-investigador { border-left: 4px solid var(--ps-c-inv); }
+.kpi-sin_pod { border-left: 4px solid var(--ps-c-sinpod); }
+.datos-centro dt { font-weight: 400; color: #5b6573; }
+.datos-centro dd { margin-bottom: .15rem; }
+.fila-elegida > * { background: #eef5fb !important; }
+
 /* Estados de vista */
 .estado-vista { text-align: center; color: #5b6573; padding: 3rem 1rem; }
 

@@ -15,6 +15,38 @@
     };
   }
 
+  /** E3: mayoría docente (titulación y centro) y despacho actual. */
+  function bloqueMayoria(d) {
+    var m = d.mayoria;
+    var puestos = d.puestos || [];
+    var despacho = puestos.length ? puestos.map(function (p) {
+      var fuera = m && m.centro_id !== null && p.centro_id !== m.centro_id;
+      return '<li><a href="#/despachos/' + p.despacho_id + '">' + ui.esc(p.centro_codigo + ' · ' + p.edificio_codigo + ' · ' + p.despacho_codigo) + '</a> · puesto ' + p.numero +
+        (p.estado === 'reservado' ? ' <span class="badge text-bg-light border">reservado</span>' : '') +
+        (fuera ? ' <span class="desajuste"><i class="bi bi-signpost-split" aria-hidden="true"></i>Fuera de su centro</span>' : '') + '</li>';
+    }).join('') : '';
+    var despachoHtml = '<h3 class="h6 mt-3">Despacho actual</h3>' + (despacho ? '<ul class="mb-0 small">' + despacho + '</ul>' + (puestos.length > 1 ? '<p class="small mb-0 mt-1"><span class="desajuste"><i class="bi bi-files" aria-hidden="true"></i>Varios puestos</span></p>' : '')
+      : '<p class="small mb-0">' + (m ? '<span class="desajuste"><i class="bi bi-house-x" aria-hidden="true"></i>Sin despacho</span> Tiene POD pero no ocupa ningún puesto.' : 'No ocupa ningún puesto vinculado al censo.') + '</p>');
+    if (!m) {
+      return '<div class="card shadow-sm mb-3"><div class="card-header bg-body"><h2 class="h6 mb-0"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Mayoría docente</h2></div><div class="card-body">' +
+        '<p class="small text-body-secondary mb-0">Sin horas en este curso: no se calcula titulación ni centro de adscripción.</p>' + despachoHtml + '</div></div>';
+    }
+    var exp = PS.mayoria.explicar(m);
+    var centros = m.por_centro.map(function (c) {
+      return '<tr' + (c.centro_id === m.centro_id ? ' class="fila-elegida"' : '') + '><th scope="row" class="fw-normal">' + ui.esc(c.codigo) +
+        (c.centro_id === m.centro_id ? ' <span class="badge text-bg-primary">Adscripción</span>' : '') + '</th><td class="text-end">' + c.titulaciones + '</td>' +
+        '<td class="text-end">' + ui.numero(c.horas) + '</td><td class="text-end">' + ui.numero(c.porcentaje, 1) + ' %</td></tr>';
+    }).join('');
+    return '<div class="card shadow-sm mb-3"><div class="card-header bg-body d-flex flex-wrap justify-content-between gap-2 align-items-center">' +
+      '<h2 class="h6 mb-0"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Mayoría docente · ' + ui.esc(d.curso_academico) + '</h2><div>' + PS.decisionMayoria(m) + '</div></div><div class="card-body"><div class="row g-3">' +
+      '<div class="col-md-6"><dl class="mb-0"><dt class="small text-body-secondary">Titulación mayoritaria</dt><dd class="mb-2"><span class="badge text-bg-light border me-1">' + ui.esc(m.titulacion_codigo) + '</span>' +
+      ui.numero(m.titulacion_horas) + ' h · ' + ui.numero(m.titulacion_porcentaje, 1) + ' %<div class="small text-body-secondary">' + ui.esc(exp.titulacion) + '</div></dd>' +
+      '<dt class="small text-body-secondary">Centro de adscripción</dt><dd class="mb-0">' + (m.centro_codigo ? '<span class="fw-semibold">' + ui.esc(m.centro_codigo) + '</span> · ' + ui.numero(m.centro_horas) + ' h · ' + ui.numero(m.centro_porcentaje, 1) + ' %' +
+        '<div class="small text-body-secondary">' + ui.esc(exp.centro) + '</div>' : 'Sin centro (solo titulaciones sin centro)') + '</dd></dl>' + despachoHtml + '</div>' +
+      '<div class="col-md-6">' + (centros ? '<div class="table-responsive"><table class="table table-sm align-middle mb-0"><caption class="visually-hidden">Horas por centro</caption><thead class="table-light"><tr><th scope="col">Centro</th><th scope="col" class="text-end">Tit.</th><th scope="col" class="text-end">Horas</th><th scope="col" class="text-end">%</th></tr></thead><tbody>' + centros + '</tbody></table></div>' : '') +
+      '</div></div></div></div>';
+  }
+
   PS.vistas = PS.vistas || {};
   PS.vistas.docente = {
     titulo: 'Docente',
@@ -78,6 +110,7 @@
           '<div class="col-6 col-md-3"><div class="kpi"><span class="kpi-valor">' + (d.desglose || []).length + '</span><span class="kpi-etiqueta">Filas del POD</span></div></div></div>' +
 
           (total ? '' : '<div class="alert alert-info" role="note"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Este docente no tiene horas en el POD de ' + ui.esc(curso) + '.</div>') +
+          bloqueMayoria(d) +
 
           '<div class="row g-3">' +
           '<div class="col-xl-5"><div class="card shadow-sm h-100"><div class="card-header bg-body"><h2 class="h6 mb-0">Horas por titulación</h2></div><div class="card-body">' +

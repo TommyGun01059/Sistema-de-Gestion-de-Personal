@@ -1,4 +1,4 @@
-/* PODSpace · Inicio: resumen del inventario (E1) y del censo docente (E2) */
+/* PODSpace · Inicio: resumen del inventario (E1), del censo docente (E2) y de la ocupación actual (E3) */
 (function (PS) {
   'use strict';
   var ui = PS.ui;
@@ -11,8 +11,9 @@
       function cargar() {
         return Promise.all([
           PS.api.llamar('inventario', 'RESUMEN'),
-          PS.api.llamar('censo', 'RESUMEN').then(function (r) { return r; }, function () { return null; })
-        ]).then(function (rs) { pintar(rs[0].datos, rs[1] && rs[1].datos); }, function (e) { cont.innerHTML = ui.error(e, cargar); });
+          PS.api.llamar('censo', 'RESUMEN').then(function (r) { return r; }, function () { return null; }),
+          PS.api.llamar('ocupacion', 'RESUMEN').then(function (r) { return r; }, function () { return null; })
+        ]).then(function (rs) { pintar(rs[0].datos, rs[1] && rs[1].datos, rs[2] && rs[2].datos); }, function (e) { cont.innerHTML = ui.error(e, cargar); });
       }
       function bloqueCenso(c) {
         if (!c) { return ''; }
@@ -43,7 +44,21 @@
           '</div></div></div></div>';
       }
 
-      function pintar(s, censo) {
+      function bloqueOcupacion(o) {
+        if (!o || !o.totales.puestos) { return ''; }
+        var t = o.totales; var u = PS.ocupacionUI;
+        var nDes = 0; Object.keys(o.desajustes).forEach(function (k) { nDes += o.desajustes[k]; });
+        return '<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-4 mb-3"><h2 class="h5 mb-0">Ocupación actual · curso ' + ui.esc(o.curso_academico) + '</h2>' +
+          '<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="#/mayoria">Mayoría docente</a><a class="btn btn-sm btn-primary" href="#/ocupacion"><i class="bi bi-pie-chart me-1" aria-hidden="true"></i>Ver informe</a></div></div>' +
+          '<div class="card shadow-sm"><div class="card-body"><div class="d-flex flex-wrap justify-content-between gap-2 mb-2">' + u.leyenda() + '</div>' + u.barraClases(t) +
+          '<div class="row g-3 mt-1">' + u.CLASES.map(function (c) {
+            return '<div class="col-6 col-md-4 col-xl"><a class="kpi kpi-enlace kpi-' + c.clave + '" href="#/ocupacion?clase=' + c.clave + '&pestana=puestos"><span class="kpi-valor">' + t[c.clave] + '</span><span class="kpi-etiqueta"><i class="bi ' + c.icono + ' me-1" aria-hidden="true"></i>' + ui.esc(c.etiqueta) + '</span></a></div>';
+          }).join('') +
+          '<div class="col-6 col-md-4 col-xl"><a class="kpi kpi-enlace kpi-error" href="#/ocupacion?pestana=desajustes"><span class="kpi-valor">' + nDes + '</span><span class="kpi-etiqueta"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Desajustes</span></a></div>' +
+          '</div></div></div>';
+      }
+
+      function pintar(s, censo, ocupacion) {
         var u = PS.sesion.usuario() || {};
         var porCentro = s.por_centro.map(function (c) {
           return '<tr><th scope="row"><a href="#/despachos?centro_id=' + c.id + '">' + ui.esc(c.codigo) + '</a><div class="small fw-normal text-body-secondary">' + ui.esc(c.nombre) + '</div></th>' +
@@ -69,7 +84,7 @@
           '<div class="card shadow-sm h-100"><div class="card-header bg-body"><h2 class="h6 mb-0">Despachos por tipología</h2></div><div class="card-body">' +
           (s.por_tipologia.length ? '<table class="table table-sm mb-0"><thead class="table-light"><tr><th scope="col">Tipología</th><th scope="col" class="text-end">Despachos</th><th scope="col" class="text-end">Puestos</th></tr></thead><tbody>' + porTipo + '</tbody></table>'
             : '<p class="text-body-secondary mb-0">Sin despachos.</p>') + '</div></div>' +
-          '</div></div>' + bloqueCenso(censo);
+          '</div></div>' + bloqueOcupacion(ocupacion) + bloqueCenso(censo);
       }
       function kpi(valor, etiqueta, enlace) {
         var dentro = '<span class="kpi-valor">' + valor + '</span><span class="kpi-etiqueta">' + etiqueta + '</span>';

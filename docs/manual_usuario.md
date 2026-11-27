@@ -1,9 +1,10 @@
-# PODSpace · Manual de usuario (E1 + E2)
+# PODSpace · Manual de usuario (E1 + E2 + E3)
 
 Destinatario: **responsable de espacios** del centro. La aplicación mantiene:
 
 - **E1:** el inventario físico (centros, edificios, plantas y despachos) y la ocupación de cada despacho puesto a puesto.
 - **E2:** el **POD**, que se carga desde un CSV, y el **censo docente** que sale de él: profesorado, categorías, departamentos, titulaciones, asignaturas y horas lectivas.
+- **E3:** la **mayoría docente** (titulación y centro en los que cada docente imparte más horas), la **población docente por centro** y el **informe de ocupación actual** de los despachos.
 
 ## 1. Acceso
 
@@ -20,6 +21,7 @@ En el **modo demo** la pantalla muestra las credenciales (`demo` / `demo1234`) y
 - **Indicadores**: centros, edificios, despachos, puestos (capacidad total), puestos libres y porcentaje de ocupación.
 - **Ocupación por centro**: puestos ocupados sobre capacidad en cada centro. Pulse el código del centro para ver sus despachos.
 - **Despachos por tipología**: número de despachos y puestos de cada tipología.
+- **Ocupación actual** (E3): reparto de los puestos por clase (docente con POD, investigador/a, sin POD, reservado, libre) y número de desajustes. Cada cifra abre el informe ya filtrado.
 - **Censo docente** del último curso con POD:
   - docentes en el censo, con y sin POD;
   - horas lectivas, total y media por docente;
@@ -72,6 +74,8 @@ Pulse el código de un despacho (o el icono del ojo). Verá su ubicación, sus i
 | **Libre** | Disponible |
 
 Pulse un puesto para cambiar su estado o su ocupante. Un puesto ocupado necesita ocupante y tipo. Al marcarlo libre, esos datos se borran.
+
+**Desde la E3**, el formulario del puesto tiene un desplegable **Docente del censo**. Si elige un docente, el nombre y el tipo se toman del censo, y el puesto cuenta como «Docente con POD» en el informe de ocupación. Cada tarjeta muestra también la **clase** del ocupante, su titulación y centro de mayoría y los **desajustes** (por ejemplo «Fuera de su centro»).
 
 Un despacho con puestos ocupados o reservados **no se puede borrar**.
 
@@ -171,13 +175,82 @@ En el menú **Catálogos**:
 
 Se crean solos al cargar el POD, pero se pueden ajustar: renombrar, corregir códigos o asignar el centro de una titulación. No se puede borrar lo que tiene dependencias (un departamento con docentes, una titulación con asignaturas…). Tampoco un **centro** que imparte titulaciones.
 
-## 8. En el móvil
+## 8. Mayoría docente (E3)
+
+![Mayoría docente](img/16-mayoria.png)
+
+*Informes → Mayoría docente y población por centro.*
+
+- **Población docente por centro**: una tarjeta por centro con:
+  - docentes adscritos y horas impartidas en el centro;
+  - docentes que imparten allí aunque estén adscritos a otro centro;
+  - empates resueltos y reparto por categoría y titulación;
+  - puestos del centro y **balance** (puestos − docentes adscritos; negativo = faltan puestos).
+
+  *Ver docentes* filtra la lista por ese centro.
+- **Reglas de cálculo y desempate**: despliegue el recuadro para ver las reglas en vigor. Se configuran en `config.php` y se explican en [mayoria_docente.md](mayoria_docente.md).
+- **Lista de docentes**: titulación mayoritaria (horas y %), centro de adscripción y columna **Decisión**. Esa columna indica si hubo empate y qué regla lo resolvió, o si la titulación mayoritaria es de otro centro.
+- **Filtros**: curso, centro de adscripción (o *Sin centro*), titulación mayoritaria, departamento, categoría, *Solo con empate*, *Titulación de otro centro* y búsqueda.
+
+La **ficha del docente** tiene un recuadro **Mayoría docente** con:
+- la titulación y el centro, con la explicación de cómo se decidió;
+- las horas por centro (el centro de adscripción va resaltado);
+- su **despacho actual**, con aviso si está fuera de su centro, si ocupa varios puestos o si no tiene despacho.
+
+![Ficha con la mayoría docente](img/17-docente-mayoria.png)
+
+## 9. Informe de ocupación de despachos (E3)
+
+![Ocupación de despachos](img/15-informe-ocupacion.png)
+
+*Informes → Ocupación de despachos* responde a: ¿quién ocupa hoy cada puesto y qué queda libre?
+
+**Filtros:**
+- **curso**, que decide quién tiene POD;
+- **centro** y **edificio**;
+- **titulación** (mayoritaria del ocupante);
+- **estado del despacho**: libre, parcialmente ocupado o completo;
+- **clase de puesto**;
+- *Solo con desajustes*;
+- búsqueda por ocupante, identificador, despacho o edificio.
+
+**Indicadores**: puestos y una cifra por clase. Cada clase tiene un **icono, un texto y una trama propios**, no solo un color:
+
+| Clase | Significa |
+|---|---|
+| Docente con POD | Docente del censo vinculado al puesto y con horas en el curso |
+| Investigador/a | Personal investigador sin POD (tipo «investigador» o categoría investigadora) |
+| Sin POD | PAS, docente sin horas en el curso u ocupante que no está en el censo |
+| Reservado / Libre | Según el estado del puesto |
+
+Pulse un indicador para ver solo esos puestos.
+
+**Por centro**: despachos, puestos, cifra por clase, barra de reparto y, por mayoría docente, los docentes con POD adscritos, los que no tienen despacho y el **balance**. La fila *Total* coincide siempre con los indicadores. *Por edificio* (desplegable) da el mismo reparto por edificio.
+
+**Desajustes**:
+- ocupante no vinculado al censo;
+- docente fuera de su centro de adscripción;
+- docente con varios puestos;
+- docente con POD sin despacho.
+
+Pulse uno para ver la lista.
+
+**Pestañas de detalle**:
+- *Despachos*: estado, reparto y ocupantes;
+- *Puestos*: ocupante, clase, mayoría docente, horas y desajustes;
+- *Desajustes*: cada incidencia con una frase que la explica y el enlace al despacho o al docente.
+
+**Botones**:
+- **Exportar CSV** descarga el detalle de puestos con los filtros activos (separador `;`, abre en Excel).
+- **Vincular ocupantes** une con el censo los puestos cuyo ocupante coincide con el nombre o el identificador de un único docente. Ignora tildes y mayúsculas, y no cambia los vínculos que ya existen.
+
+## 10. En el móvil
 
 ![Vista móvil](img/07-movil.png)
 
 El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filtros en el botón **Filtros** y las tablas se desplazan en horizontal. El asistente de carga también funciona en el móvil.
 
-## 9. Mensajes de error frecuentes
+## 11. Mensajes de error frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -188,4 +261,5 @@ El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filt
 | «No se puede contactar con la API» | El servidor no responde: avise al administrador |
 | «Faltan columnas obligatorias…» (carga del POD) | Asigne la columna a mano en el paso 1 o revise la cabecera del CSV |
 | «El fichero ocupa … y el máximo es …» | Divida el POD o pida al administrador que suba `pod.max_bytes` |
+| «El valor de «Docente del censo» no existe» | El docente se borró mientras editaba: vuelva a abrir el puesto |
 | «Esta carga ya está aplicada» | La carga ya se hizo: si quiere repetirla, vuelva a subir el fichero |

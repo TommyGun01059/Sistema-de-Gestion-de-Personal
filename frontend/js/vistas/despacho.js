@@ -24,10 +24,17 @@
         document.title = d.codigo + ' · Despachos · PODSpace';
         var tarjetas = o.puestos.map(function (p) {
           var tipo = p.tipo_ocupante ? ui.etiquetaDe(cat.tipos_ocupante, p.tipo_ocupante) : '';
-          var detalle = p.estado === 'ocupado' ? ui.esc(p.ocupante) + '<span class="d-block small text-body-secondary">' + ui.esc(tipo) + '</span>'
+          var detalle = p.estado === 'ocupado' ? ui.esc(p.ocupante) + '<span class="d-block small text-body-secondary">' + ui.esc(tipo) +
+              (p.docente_identificador ? ' · ' + ui.esc(p.docente_identificador) : '') + '</span>'
             : (p.estado === 'reservado' ? (p.ocupante ? ui.esc(p.ocupante) : 'Reservado') : 'Disponible');
+          // E3: clase de ocupación y desajustes
+          if (p.estado === 'ocupado' && p.clase) {
+            detalle += '<span class="d-block mt-1">' + PS.ocupacionUI.insigniaClase(p.clase) +
+              (p.titulacion_codigo ? ' <span class="small text-body-secondary">' + ui.esc(p.titulacion_codigo) + ' · ' + ui.esc(p.centro_mayoria_codigo || 'sin centro') + '</span>' : '') + '</span>';
+          }
+          if ((p.desajustes || []).length) { detalle += '<span class="d-block mt-1">' + p.desajustes.map(PS.ocupacionUI.insigniaDesajuste).join(' ') + '</span>'; }
           return '<div class="col-6 col-md-4 col-xl-3"><button type="button" class="puesto puesto-' + p.estado + '" data-puesto="' + p.id + '" ' +
-            'aria-label="Puesto ' + p.numero + ': ' + p.estado + (p.ocupante ? ', ' + ui.esc(p.ocupante) : '') + '. Editar">' +
+            'aria-label="Puesto ' + p.numero + ': ' + p.estado + (p.ocupante ? ', ' + ui.esc(p.ocupante) : '') + ((p.desajustes || []).length ? ', con desajustes' : '') + '. Editar">' +
             '<span class="puesto-cab"><span class="puesto-num">Puesto ' + p.numero + '</span>' +
             '<span class="puesto-estado"><i class="bi ' + ICONO[p.estado] + '" aria-hidden="true"></i> ' + ui.esc(ui.etiquetaDe(cat.estados_puesto, p.estado)) + '</span></span>' +
             '<span class="puesto-ocupante">' + detalle + '</span></button></div>';
@@ -55,7 +62,7 @@
           '<div class="leyenda small"><span><i class="bi bi-person-fill" aria-hidden="true"></i> Ocupado</span><span><i class="bi bi-bookmark-fill" aria-hidden="true"></i> Reservado</span><span><i class="bi bi-circle" aria-hidden="true"></i> Libre</span></div></div>' +
           '<div class="card-body">' + ui.barraOcupacion(s.ocupados, s.reservados, s.capacidad) + '<div class="mt-3">' + avisoPuestos + '</div>' +
           '<div class="row g-3">' + tarjetas + '</div>' +
-          '<p class="small text-body-secondary mt-3 mb-0">Pulse un puesto para cambiar su estado u ocupante.</p>' +
+          '<p class="small text-body-secondary mt-3 mb-0">Pulse un puesto para cambiar su estado u ocupante. Vea el conjunto en <a href="#/ocupacion?centro_id=' + d.centro_id + '&edificio_id=' + d.edificio_id + '">Ocupación de despachos</a>.</p>' +
           '</div></div>';
 
         cont.querySelectorAll('[data-puesto]').forEach(function (b) {
@@ -85,12 +92,26 @@
         return '<div class="col-6 col-md-3"><div class="kpi' + (clase ? ' kpi-' + clase : '') + '"><span class="kpi-valor">' + valor + '</span><span class="kpi-etiqueta">' + etiqueta + '</span></div></div>';
       }
 
+      var docentesCache = null;
+      function opcionesDocentes() {
+        if (!docentesCache) {
+          docentesCache = PS.api.todos('docente').then(function (l) {
+            return l.map(function (x) { return { valor: x.id, etiqueta: x.nombre + ' (' + x.identificador + ')' }; })
+              .sort(function (a, b) { return a.etiqueta.localeCompare(b.etiqueta, 'es'); });
+          }, function (e) { docentesCache = null; throw e; });
+        }
+        return docentesCache;
+      }
+
       function camposPuesto() {
         return [
           { nombre: 'estado', etiqueta: 'Estado', tipo: 'select', requerido: true, ancho: 'col-md-4', opciones: cat.estados_puesto },
+          { nombre: 'docente_id', etiqueta: 'Docente del censo', tipo: 'select', ancho: 'col-md-8', marcador: 'No es un docente del censo',
+            cargarOpciones: function () { return opcionesDocentes(); },
+            ayuda: 'Si elige un docente, el nombre y el tipo se toman del censo y el puesto cuenta en el informe de ocupación.' },
           { nombre: 'ocupante', etiqueta: 'Ocupante', ancho: 'col-md-8', atributos: { maxlength: 150, autocomplete: 'off' },
-            ayuda: 'Obligatorio si está ocupado. En la demo los ocupantes están anonimizados.' },
-          { nombre: 'tipo_ocupante', etiqueta: 'Tipo de ocupante', tipo: 'select', ancho: 'col-md-6', opciones: cat.tipos_ocupante }
+            ayuda: 'Obligatorio si está ocupado y no se elige docente. En la demo los ocupantes están anonimizados.' },
+          { nombre: 'tipo_ocupante', etiqueta: 'Tipo de ocupante', tipo: 'select', ancho: 'col-md-4', opciones: cat.tipos_ocupante }
         ];
       }
 

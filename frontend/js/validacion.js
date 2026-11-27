@@ -57,7 +57,8 @@
         numero: { tipo: 'entero', etiqueta: 'Número de puesto', requerido: true, min: 1, max: capMax },
         estado: { tipo: 'opcion', etiqueta: 'Estado', requerido: true, valores: ['libre', 'ocupado', 'reservado'] },
         ocupante: { tipo: 'texto', etiqueta: 'Ocupante', max: 150 },
-        tipo_ocupante: { tipo: 'opcion', etiqueta: 'Tipo de ocupante', valores: op.tiposOcupante || ['docente', 'investigador', 'pas', 'otro'] }
+        tipo_ocupante: { tipo: 'opcion', etiqueta: 'Tipo de ocupante', valores: op.tiposOcupante || ['docente', 'investigador', 'pas', 'otro'] },
+        docente_id: { tipo: 'fk', etiqueta: 'Docente del censo' }   // E3: vínculo del ocupante con el censo
       },
       // ---- E2: censo docente
       departamento: {
@@ -165,7 +166,9 @@
       if (limpios.estado === 'libre') {
         limpios.ocupante = null;
         limpios.tipo_ocupante = null;
-      } else if (limpios.estado === 'ocupado') {
+        limpios.docente_id = null;
+      } else if (limpios.estado === 'ocupado' && !limpios.docente_id) {
+        // Con docente del censo, el servidor toma el nombre y el tipo del censo
         if (limpios.ocupante === null && !errores.ocupante) { errores.ocupante = 'Indique quién ocupa el puesto.'; }
         if (limpios.tipo_ocupante === null && !errores.tipo_ocupante) { errores.tipo_ocupante = 'Indique el tipo de ocupante.'; }
       }

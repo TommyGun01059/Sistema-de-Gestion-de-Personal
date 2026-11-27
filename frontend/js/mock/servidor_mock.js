@@ -12,8 +12,8 @@
   var esNode = typeof module !== 'undefined' && module.exports;
   var dep = esNode
     ? { validacion: require('../validacion.js'), paginacion: require('../paginacion.js'), datos: require('./datos_demo.js'),
-        pod: require('../pod.js'), podDemo: require('./pod_demo.js') }
-    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO };
+        pod: require('../pod.js'), podDemo: require('./pod_demo.js'), mayoria: require('../mayoria.js') }
+    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO, mayoria: raiz.PS.mayoria };
   var modulo = fabrica(dep, raiz);
   if (esNode) { module.exports = modulo; }
   raiz.PS = raiz.PS || {};
@@ -21,7 +21,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (dep, raiz) {
   'use strict';
 
-  var CLAVE_ALMACEN = 'podspace-demo-v2';   // v2: E2 (censo docente)
+  var CLAVE_ALMACEN = 'podspace-demo-v3';   // v3: E3 (vínculo puesto–docente)
   var USUARIO_DEMO = { id: 1, login: 'demo', nombre: 'Responsable de espacios (demo)', rol: 'responsable_espacios' };
   var CLAVE_DEMO = 'demo1234';
   var CATALOGOS = {
@@ -82,7 +82,7 @@
               superficie_m2: d.superficie_m2 === undefined ? null : d.superficie_m2, observaciones: d.observaciones || null
             });
             d.puestos.forEach(function (pu) {
-              nuevo('puesto', { despacho_id: idD, numero: pu.numero, estado: pu.estado, ocupante: pu.ocupante || null, tipo_ocupante: pu.tipo_ocupante || null });
+              nuevo('puesto', { despacho_id: idD, numero: pu.numero, estado: pu.estado, ocupante: pu.ocupante || null, tipo_ocupante: pu.tipo_ocupante || null, docente_id: null });
             });
           });
         });
@@ -94,6 +94,7 @@
     bd = s;
     try {
       aplicarPod(analizarPod(textoABytes(dep.podDemo), null, {}), {}, null, 'sustituir');
+      vincularOcupantes();   // E3: como bin/cargar_demo.php
     } finally { bd = anterior; }
     return s;
   }
@@ -209,6 +210,9 @@
       var d = porId('despacho', pu.despacho_id); var p = porId('planta', d.planta_id);
       var e = porId('edificio', p.edificio_id); var c = porId('centro', e.centro_id); var f = copia(pu);
       f.despacho_codigo = d.codigo; f.capacidad = d.capacidad; f.edificio_codigo = e.codigo; f.centro_codigo = c.codigo;
+      f.docente_id = pu.docente_id || null;
+      var doc = f.docente_id ? porId('docente', f.docente_id) : null;
+      f.docente_identificador = doc ? doc.identificador : null;
       return f;
     }
   };
@@ -255,10 +259,14 @@
       }
     },
     puesto: {
-      entidad: 'el puesto', campos: ['despacho_id', 'numero', 'estado', 'ocupante', 'tipo_ocupante'], fks: { despacho_id: 'despacho' },
+      entidad: 'el puesto', campos: ['despacho_id', 'numero', 'estado', 'ocupante', 'tipo_ocupante', 'docente_id'], fks: { despacho_id: 'despacho', docente_id: 'docente' },
       unicos: [{ campos: ['despacho_id', 'numero'], campo: 'numero', mensaje: 'Ese despacho ya tiene un puesto con ese número.' }],
       dependientes: [],
-      filtros: { despacho_id: 'igual', estado: 'igual', tipo_ocupante: 'igual', q: ['ocupante', 'despacho_codigo'] },
+      filtros: {
+        despacho_id: 'igual', estado: 'igual', tipo_ocupante: 'igual', docente_id: 'igual',
+        vinculado: { si: function (f) { return f.docente_id !== null; }, no: function (f) { return f.docente_id === null && f.estado !== 'libre'; } },
+        q: ['ocupante', 'despacho_codigo', 'docente_identificador']
+      },
       ordenes: { despacho: ['centro_codigo', 'edificio_codigo', 'despacho_codigo', 'numero'], estado: ['estado'] }
     }
   };
@@ -786,6 +794,8 @@
     fila.desglose = desglose;
     fila.por_titulacion = Object.keys(porTit).map(function (k) { return porTit[k]; }).sort(function (x, y) { return (y.horas - x.horas) || x.codigo.localeCompare(y.codigo); });
     fila.cursos = cs.sort().reverse();
+    fila.mayoria = mayoriaDelCurso(cursoConsulta)[fila.id] || null;   // E3
+    fila.puestos = puestosDe(fila.id);
     delete fila._con_pod;
     return ok(fila, 200, 'SHOWCURRENT_OK');
   }
@@ -824,6 +834,432 @@
       por_categoria: porCat, por_departamento: porDep, por_titulacion: tits,
       ultima_importacion: ult ? { id: ult.id, fichero: ult.fichero, estado: ult.estado, curso_academico: ult.curso_academico, creada: ult.creada } : null
     }, 200, 'RESUMEN_OK');
+  }
+
+  // ================================================================ E3: mayoría docente y ocupación
+  // Mismo cálculo que backend/nucleo/Mayoria.php y Ocupacion.php (config por defecto).
+  var MAYORIA_CFG = { centro: 'horas_centro', desempate_titulacion: ['centro_despacho', 'centro_mayoritario', 'mas_asignaturas'], desempate_centro: ['centro_despacho', 'centro_titulacion'] };
+  var OCUPACION_CFG = { categorias_investigador: ['INV'] };
+  var CLASES = { docente_pod: 'Docente con POD', investigador: 'Investigador/a', sin_pod: 'Sin POD', reservado: 'Reservado', libre: 'Libre' };
+  var DESAJUSTES = {
+    no_vinculado: 'Ocupante no vinculado al censo', otro_centro: 'Docente en un centro distinto al de su mayoría',
+    varios_puestos: 'Docente con más de un puesto', sin_despacho: 'Docente con POD sin despacho'
+  };
+  function strcmp(a, b) { a = String(a === null || a === undefined ? '' : a); b = String(b === null || b === undefined ? '' : b); return a < b ? -1 : a > b ? 1 : 0; }
+  function centroDeDespacho(despachoId) {
+    var d = porId('despacho', despachoId); var p = porId('planta', d.planta_id); return porId('edificio', p.edificio_id).centro_id;
+  }
+  function filasMayoria(curso) {
+    var g = {}, orden = [];
+    bd.docencia.forEach(function (dc) {
+      if (dc.curso_academico !== curso) { return; }
+      var a = porId('asignatura', dc.asignatura_id); var t = porId('titulacion', a.titulacion_id);
+      var k = dc.docente_id + ':' + t.id;
+      if (!g[k]) {
+        var c = t.centro_id ? porId('centro', t.centro_id) : null;
+        g[k] = { f: [dc.docente_id, t.id, t.codigo, t.centro_id || null, c ? c.codigo : null, 0, 0], cent: 0, asig: {} };
+        orden.push(k);
+      }
+      g[k].cent += Math.round(dc.horas * 100);
+      g[k].asig[a.id] = true;
+    });
+    return orden.map(function (k) { var x = g[k]; x.f[5] = x.cent / 100; x.f[6] = Object.keys(x.asig).length; return x.f; });
+  }
+  function centrosDeDespachoDocentes() {
+    var r = {};
+    bd.puesto.forEach(function (pu) {
+      if (pu.docente_id && pu.estado !== 'libre') { (r[pu.docente_id] = r[pu.docente_id] || []).push(centroDeDespacho(pu.despacho_id)); }
+    });
+    return r;
+  }
+  function mayoriaDelCurso(curso) {
+    return dep.mayoria.calcular(filasMayoria(curso), centrosDeDespachoDocentes(), dep.mayoria.reglas(MAYORIA_CFG));
+  }
+  function reglasPublicas() {
+    var r = dep.mayoria.reglas(MAYORIA_CFG);
+    function describir(claves, textos) { return claves.map(function (k) { return { regla: k, descripcion: textos[k] }; }); }
+    return {
+      centro: r.centro,
+      centro_descripcion: r.centro === 'titulacion' ? 'Centro de la titulación mayoritaria' : 'Centro en el que más horas imparte',
+      desempate_titulacion: describir(r.desempate_titulacion, dep.mayoria.REGLAS_TITULACION),
+      desempate_centro: r.centro === 'titulacion' ? [] : describir(r.desempate_centro, dep.mayoria.REGLAS_CENTRO)
+    };
+  }
+  function categoriaDe(doc) { return porId('categoria', doc.categoria_id); }
+  function esCategoriaInvestigador(codigo) {
+    return OCUPACION_CFG.categorias_investigador.map(function (x) { return x.toUpperCase(); }).indexOf(String(codigo).toUpperCase()) !== -1;
+  }
+
+  /** Como PHP paginarLista: orden estable, textos normalizados. */
+  function paginarLista(lista, p, ordenes, codigo) {
+    var tamMax = CATALOGOS.tam_pagina_maximo;
+    function entero(v, campo) {
+      if (!/^\d+$/.test(String(v)) || parseInt(v, 10) < 1) { var e = {}; e[campo] = 'Debe ser un entero mayor que 0.'; err(422, 'VALIDACION', 'Parámetro de paginación no válido.', e); }
+      return parseInt(v, 10);
+    }
+    var pagina = entero(p.pagina === undefined || p.pagina === '' ? 1 : p.pagina, 'pagina');
+    var tam = entero(p.tam_pagina === undefined || p.tam_pagina === '' ? CATALOGOS.tam_pagina : p.tam_pagina, 'tam_pagina');
+    if (tam > tamMax) { err(422, 'VALIDACION', 'Tamaño de página demasiado grande.', { tam_pagina: 'Como máximo ' + tamMax + '.' }); }
+    var clave = ordenes[p.orden] ? p.orden : Object.keys(ordenes)[0];
+    var dir = String(p.dir || 'asc').toLowerCase() === 'desc' ? -1 : 1;
+    var f = ordenes[clave];
+    var idx = lista.map(function (_, i) { return i; });
+    idx.sort(function (a, b) {
+      var x = f(lista[a]), y = f(lista[b]), c;
+      if (typeof x === 'string' || typeof y === 'string') { c = strcmp(dep.pod.normalizar(x), dep.pod.normalizar(y)); } else { c = x < y ? -1 : x > y ? 1 : 0; }
+      return c !== 0 ? dir * c : a - b;
+    });
+    var r = dep.paginacion.paginar(idx.map(function (i) { return lista[i]; }), pagina, tam);
+    r.paginacion.orden = clave; r.paginacion.dir = dir === 1 ? 'asc' : 'desc';
+    return ok(r.datos, 200, codigo, { paginacion: r.paginacion });
+  }
+
+  // ---------------------------------------------------------------- mayoría (MayoriaControlador)
+  function listaMayoria(curso) {
+    var may = mayoriaDelCurso(curso);
+    return bd.docente.slice().sort(function (a, b) { return a.id - b.id; }).filter(function (d) { return may[d.id]; }).map(function (d) {
+      var m = copia(may[d.id]); delete m.por_titulacion; delete m.por_centro;
+      var ca = categoriaDe(d); var dp = porId('departamento', d.departamento_id); var t = porId('titulacion', m.titulacion_id);
+      var r = { id: d.id, identificador: d.identificador, nombre: d.nombre, categoria_id: d.categoria_id, categoria_codigo: ca.codigo, categoria_nombre: ca.nombre,
+        departamento_id: d.departamento_id, departamento_nombre: dp.nombre };
+      Object.keys(m).forEach(function (k) { r[k] = m[k]; });
+      r.titulacion_nombre = t ? t.nombre : null;
+      r.curso_academico = curso;
+      return r;
+    });
+  }
+  function puestosDe(docenteId) {
+    return donde('puesto', function (pu) { return pu.docente_id === docenteId && pu.estado !== 'libre'; }).map(function (pu) {
+      var d = VISTAS.despacho(porId('despacho', pu.despacho_id));
+      return { id: pu.id, numero: pu.numero, estado: pu.estado, despacho_id: d.id, despacho_codigo: d.codigo, edificio_codigo: d.edificio_codigo, centro_id: d.centro_id, centro_codigo: d.centro_codigo };
+    }).sort(function (a, b) { return strcmp(a.centro_codigo + ' ' + a.edificio_codigo + ' ' + a.despacho_codigo, b.centro_codigo + ' ' + b.edificio_codigo + ' ' + b.despacho_codigo) || a.numero - b.numero; });
+  }
+  function buscarMayoria(p, codigo) {
+    var curso = cursoDe(p);
+    var lista = listaMayoria(curso);
+    ['centro_id', 'titulacion_id', 'departamento_id', 'categoria_id'].forEach(function (k) {
+      if (p[k] !== undefined && p[k] !== null && p[k] !== '' && !/^\d+$/.test(String(p[k]))) { var e = {}; e[k] = 'Debe ser un identificador numérico.'; err(422, 'VALIDACION', 'Filtro no válido.', e); }
+    });
+    var q = p.q ? dep.pod.normalizar(p.q) : '';
+    function hay(k) { return p[k] !== undefined && p[k] !== null && p[k] !== ''; }
+    lista = lista.filter(function (d) {
+      if (hay('centro_id') && (d.centro_id || 0) !== parseInt(p.centro_id, 10)) { return false; }
+      if (['titulacion_id', 'departamento_id', 'categoria_id'].some(function (k) { return hay(k) && d[k] !== parseInt(p[k], 10); })) { return false; }
+      if (p.empate === 'si' && !d.empate_titulacion && !d.empate_centro) { return false; }
+      if (p.otro_centro === 'si' && !d.titulacion_en_otro_centro) { return false; }
+      return q === '' || dep.pod.normalizar(d.nombre + ' ' + d.identificador).indexOf(q) !== -1;
+    });
+    return paginarLista(lista, p, {
+      nombre: function (d) { return d.nombre; }, horas: function (d) { return d.horas; }, porcentaje: function (d) { return d.titulacion_porcentaje; },
+      titulacion: function (d) { return d.titulacion_codigo; }, centro: function (d) { return String(d.centro_codigo || ''); }
+    }, codigo);
+  }
+  function mayoria(accion, p) {
+    if (accion === 'REGLAS') { return ok(reglasPublicas(), 200, 'REGLAS_OK'); }
+    if (accion === 'SEARCH') {
+      var sp = {}; ['curso_academico', 'pagina', 'tam_pagina', 'orden', 'dir'].forEach(function (k) { if (p[k] !== undefined) { sp[k] = p[k]; } });
+      return buscarMayoria(sp, 'SEARCH_OK');
+    }
+    if (accion === 'SEARCH_BY') { return buscarMayoria(p, 'SEARCH_BY_OK'); }
+    var curso = cursoDe(p);
+    if (accion === 'SHOWCURRENT') {
+      var id = idValido(p);
+      var d = porId('docente', id);
+      if (!d) { err(404, 'NO_ENCONTRADO', 'El docente con id ' + id + ' no existe.'); }
+      var ca = categoriaDe(d);
+      return ok({
+        id: id, identificador: d.identificador, nombre: d.nombre, categoria_codigo: ca.codigo, categoria_nombre: ca.nombre,
+        departamento_nombre: porId('departamento', d.departamento_id).nombre, curso_academico: curso,
+        mayoria: mayoriaDelCurso(curso)[id] || null, reglas: reglasPublicas(), puestos: puestosDe(id)
+      }, 200, 'SHOWCURRENT_OK');
+    }
+    // CENTROS
+    var lista = listaMayoria(curso);
+    var imparten = {};
+    bd.docencia.forEach(function (dc) {
+      if (dc.curso_academico !== curso) { return; }
+      var t = porId('titulacion', porId('asignatura', dc.asignatura_id).titulacion_id);
+      if (!t.centro_id) { return; }
+      var x = imparten[t.centro_id] = imparten[t.centro_id] || { docentes: {}, cent: 0 };
+      x.docentes[dc.docente_id] = true; x.cent += Math.round(dc.horas * 100);
+    });
+    var centros = {};
+    var ordenC = bd.centro.slice().sort(function (a, b) { return strcmp(a.codigo, b.codigo); });
+    ordenC.forEach(function (c) {
+      var ds = despachosDeCentro(c.id); var cap = 0; ds.forEach(function (d) { cap += d.capacidad; });
+      var im = imparten[c.id];
+      centros[c.id] = { centro_id: c.id, codigo: c.codigo, nombre: c.nombre, docentes_adscritos: 0, horas_adscritos: 0, horas_en_el_centro: 0, empates: 0,
+        por_categoria: {}, por_titulacion: {}, docentes_que_imparten: im ? Object.keys(im.docentes).length : 0, horas_impartidas: im ? im.cent / 100 : 0,
+        despachos: ds.length, puestos: cap, _ca: 0, _cc: 0 };
+    });
+    var sinCentro = 0;
+    lista.forEach(function (d) {
+      var c = d.centro_id !== null ? centros[d.centro_id] : null;
+      if (!c) { sinCentro++; return; }
+      c.docentes_adscritos++; c._ca += Math.round(d.horas * 100); c._cc += Math.round(d.centro_horas * 100);
+      if (d.empate_titulacion || d.empate_centro) { c.empates++; }
+      c.por_categoria[d.categoria_codigo] = (c.por_categoria[d.categoria_codigo] || 0) + 1;
+      c.por_titulacion[d.titulacion_codigo] = (c.por_titulacion[d.titulacion_codigo] || 0) + 1;
+    });
+    function aLista(o) {   // como arsort: de más a menos (a igualdad, orden de aparición)
+      return Object.keys(o).map(function (k, i) { return { codigo: k, docentes: o[k], _i: i }; })
+        .sort(function (a, b) { return (b.docentes - a.docentes) || a._i - b._i; }).map(function (x) { return { codigo: x.codigo, docentes: x.docentes }; });
+    }
+    return ok({
+      curso_academico: curso, docentes_con_pod: lista.length, docentes_sin_centro: sinCentro,
+      centros: ordenC.map(function (cc) {
+        var c = centros[cc.id];
+        c.horas_adscritos = c._ca / 100; c.horas_en_el_centro = c._cc / 100; delete c._ca; delete c._cc;
+        c.por_categoria = aLista(c.por_categoria); c.por_titulacion = aLista(c.por_titulacion);
+        c.balance = c.puestos - c.docentes_adscritos;
+        return c;
+      }),
+      reglas: reglasPublicas()
+    }, 200, 'CENTROS_OK');
+  }
+
+  // ---------------------------------------------------------------- ocupación (Ocupacion.php)
+  function ocupacionDatos(curso) {
+    var may = mayoriaDelCurso(curso);
+    var puestos = bd.puesto.map(function (pu) {
+      var d = porId('despacho', pu.despacho_id); var pl = porId('planta', d.planta_id); var e = porId('edificio', pl.edificio_id); var c = porId('centro', e.centro_id);
+      return { pu: pu, d: d, pl: pl, e: e, c: c };
+    }).sort(function (a, b) {
+      return strcmp(a.c.codigo, b.c.codigo) || strcmp(a.e.codigo, b.e.codigo) || (a.pl.numero - b.pl.numero) || strcmp(a.d.codigo, b.d.codigo) || (a.pu.numero - b.pu.numero);
+    });
+    var puestosDocente = {}, usoDespacho = {};
+    puestos.forEach(function (x) {
+      usoDespacho[x.d.id] = (usoDespacho[x.d.id] || 0) + (x.pu.estado !== 'libre' ? 1 : 0);
+      if (x.pu.docente_id && x.pu.estado !== 'libre') { puestosDocente[x.pu.docente_id] = (puestosDocente[x.pu.docente_id] || 0) + 1; }
+    });
+    var filas = puestos.map(function (x) {
+      var p = x.pu; var did = p.docente_id || null;
+      var doc = did !== null ? porId('docente', did) : null;
+      var ca = doc ? categoriaDe(doc) : null;
+      var m = did !== null ? (may[did] || null) : null;
+      var clase;
+      if (p.estado === 'libre') { clase = 'libre'; } else if (p.estado === 'reservado') { clase = 'reservado'; } else if (m) { clase = 'docente_pod'; } else if (p.tipo_ocupante === 'investigador' || (ca && esCategoriaInvestigador(ca.codigo))) { clase = 'investigador'; } else { clase = 'sin_pod'; }
+      var des = [];
+      if (p.estado === 'ocupado' && did === null && p.tipo_ocupante === 'docente') { des.push('no_vinculado'); }
+      if (clase === 'docente_pod' && m.centro_id !== null && m.centro_id !== x.c.id) { des.push('otro_centro'); }
+      if (did !== null && p.estado !== 'libre' && (puestosDocente[did] || 0) > 1) { des.push('varios_puestos'); }
+      var uso = usoDespacho[x.d.id];
+      return {
+        id: p.id, numero: p.numero, estado: p.estado, clase: clase, ocupante: p.ocupante, tipo_ocupante: p.tipo_ocupante,
+        docente_id: did, docente_identificador: doc ? doc.identificador : null, docente_nombre: doc ? doc.nombre : null, categoria_codigo: ca ? ca.codigo : null,
+        horas: m ? m.horas : 0, titulacion_id: m ? m.titulacion_id : null, titulacion_codigo: m ? m.titulacion_codigo : null,
+        centro_mayoria_id: m ? m.centro_id : null, centro_mayoria_codigo: m ? m.centro_codigo : null, desajustes: des,
+        despacho_id: x.d.id, despacho_codigo: x.d.codigo, capacidad: x.d.capacidad, tipologia: x.d.tipologia,
+        estado_despacho: uso === 0 ? 'libre' : (uso < x.d.capacidad ? 'parcial' : 'completo'), planta_numero: x.pl.numero,
+        edificio_id: x.e.id, edificio_codigo: x.e.codigo, edificio_nombre: x.e.nombre, centro_id: x.c.id, centro_codigo: x.c.codigo, centro_nombre: x.c.nombre
+      };
+    });
+    var sinDespacho = [];
+    Object.keys(may).forEach(function (k) {
+      var id = parseInt(k, 10); var doc = porId('docente', id); var m = may[k];
+      if (puestosDocente[id] || !doc) { return; }
+      sinDespacho.push({ docente_id: id, identificador: doc.identificador, nombre: doc.nombre, categoria_codigo: categoriaDe(doc).codigo, horas: m.horas,
+        titulacion_id: m.titulacion_id, titulacion_codigo: m.titulacion_codigo, centro_id: m.centro_id, centro_codigo: m.centro_codigo });
+    });
+    sinDespacho.sort(function (a, b) { return strcmp(a.centro_codigo, b.centro_codigo) || strcmp(a.nombre, b.nombre); });
+    return { puestos: filas, mayoria: may, sin_despacho: sinDespacho, centros: bd.centro.slice().sort(function (a, b) { return strcmp(a.codigo, b.codigo); }) };
+  }
+  function filtrosOcupacion(p) {
+    var f = {};
+    ['centro_id', 'edificio_id', 'titulacion_id'].forEach(function (k) {
+      if (p[k] !== undefined && p[k] !== null && p[k] !== '') {
+        if (!/^\d+$/.test(String(p[k]))) { var e = {}; e[k] = 'Debe ser un identificador numérico.'; err(422, 'VALIDACION', 'Filtro no válido.', e); }
+        f[k] = parseInt(p[k], 10);
+      }
+    });
+    if (p.estado !== undefined && p.estado !== '') {
+      if (['libre', 'parcial', 'completo'].indexOf(p.estado) === -1) { err(422, 'VALIDACION', 'Filtro no válido.', { estado: 'Use libre, parcial o completo.' }); }
+      f.estado = p.estado;
+    }
+    if (p.clase !== undefined && p.clase !== '') {
+      if (!CLASES[p.clase]) { err(422, 'VALIDACION', 'Filtro no válido.', { clase: 'Use ' + Object.keys(CLASES).join(', ') + '.' }); }
+      f.clase = p.clase;
+    }
+    if (p.desajustes === 'si') { f.desajustes = true; }
+    if (p.q !== undefined && String(p.q).trim() !== '') { f.q = dep.pod.normalizar(p.q); }
+    return f;
+  }
+  function puestosFiltrados(datos, f) {
+    return datos.puestos.filter(function (x) {
+      if (f.centro_id !== undefined && x.centro_id !== f.centro_id) { return false; }
+      if (f.edificio_id !== undefined && x.edificio_id !== f.edificio_id) { return false; }
+      if (f.titulacion_id !== undefined && x.titulacion_id !== f.titulacion_id) { return false; }
+      if (f.estado !== undefined && x.estado_despacho !== f.estado) { return false; }
+      if (f.clase !== undefined && x.clase !== f.clase) { return false; }
+      if (f.desajustes && !x.desajustes.length) { return false; }
+      if (f.q !== undefined && dep.pod.normalizar([x.ocupante, x.docente_identificador, x.despacho_codigo, x.edificio_codigo].map(function (v) { return v === null ? '' : v; }).join(' ')).indexOf(f.q) === -1) { return false; }
+      return true;
+    });
+  }
+  function sinDespachoFiltrados(datos, f) {
+    if (f.edificio_id !== undefined || f.estado !== undefined || (f.clase !== undefined && f.clase !== 'docente_pod')) { return []; }
+    return datos.sin_despacho.filter(function (d) {
+      return (f.centro_id === undefined || d.centro_id === f.centro_id) && (f.titulacion_id === undefined || d.titulacion_id === f.titulacion_id) &&
+        (f.q === undefined || dep.pod.normalizar(d.nombre + ' ' + d.identificador).indexOf(f.q) !== -1);
+    });
+  }
+  function vacioOcu() { var r = { despachos: 0, puestos: 0, ocupados: 0, con_desajuste: 0 }; Object.keys(CLASES).forEach(function (c) { r[c] = 0; }); return r; }
+  function mezclar(a, b) { Object.keys(b).forEach(function (k) { a[k] = b[k]; }); return a; }
+  function resumenOcupacion(datos, f, curso) {
+    var puestos = puestosFiltrados(datos, f); var sinDesp = sinDespachoFiltrados(datos, f);
+    var tot = vacioOcu(), porCentro = {}, porEdificio = {}, desp = { total: {}, centro: {}, edificio: {} };
+    var desaj = {}; Object.keys(DESAJUSTES).forEach(function (k) { desaj[k] = 0; });
+    puestos.forEach(function (x) {
+      var kc = x.centro_id, ke = x.edificio_id;
+      if (!porCentro[kc]) { porCentro[kc] = mezclar({ centro_id: kc, codigo: x.centro_codigo, nombre: x.centro_nombre }, vacioOcu()); }
+      if (!porEdificio[ke]) { porEdificio[ke] = mezclar({ edificio_id: ke, codigo: x.edificio_codigo, nombre: x.edificio_nombre, centro_id: kc, centro_codigo: x.centro_codigo }, vacioOcu()); }
+      [tot, porCentro[kc], porEdificio[ke]].forEach(function (g) {
+        g.puestos++; g[x.clase]++; if (x.estado === 'ocupado') { g.ocupados++; } if (x.desajustes.length) { g.con_desajuste++; }
+      });
+      desp.total[x.despacho_id] = true;
+      (desp.centro[kc] = desp.centro[kc] || {})[x.despacho_id] = true;
+      (desp.edificio[ke] = desp.edificio[ke] || {})[x.despacho_id] = true;
+      x.desajustes.forEach(function (k) { desaj[k]++; });
+    });
+    tot.despachos = Object.keys(desp.total).length;
+    Object.keys(porCentro).forEach(function (k) { porCentro[k].despachos = Object.keys(desp.centro[k]).length; });
+    Object.keys(porEdificio).forEach(function (k) { porEdificio[k].despachos = Object.keys(desp.edificio[k]).length; });
+    var adscritos = {};
+    Object.keys(datos.mayoria).forEach(function (id) {
+      var m = datos.mayoria[id];
+      if (f.titulacion_id !== undefined && m.titulacion_id !== f.titulacion_id) { return; }
+      var k = m.centro_id || 0; adscritos[k] = (adscritos[k] || 0) + 1;
+    });
+    var sinPorCentro = {};
+    sinDesp.forEach(function (s) { var k = s.centro_id || 0; sinPorCentro[k] = (sinPorCentro[k] || 0) + 1; desaj.sin_despacho++; });
+    var centrosFiltro = f.edificio_id !== undefined ? Object.keys(porCentro).map(Number) : datos.centros.map(function (c) { return c.id; });
+    if (f.centro_id !== undefined) { centrosFiltro = [f.centro_id]; }
+    datos.centros.forEach(function (c) {
+      var k = c.id;
+      if (centrosFiltro.indexOf(k) === -1 || (!porCentro[k] && !adscritos[k])) { return; }
+      if (!porCentro[k]) { porCentro[k] = mezclar({ centro_id: k, codigo: c.codigo, nombre: c.nombre }, vacioOcu()); }
+      porCentro[k].docentes_pod = adscritos[k] || 0;
+      porCentro[k].docentes_sin_despacho = sinPorCentro[k] || 0;
+      porCentro[k].balance = porCentro[k].puestos - porCentro[k].docentes_pod;
+    });
+    var sumaAds = 0; Object.keys(adscritos).forEach(function (k) { sumaAds += adscritos[k]; });
+    tot.docentes_pod = f.centro_id !== undefined ? (adscritos[f.centro_id] || 0) : sumaAds;
+    tot.docentes_sin_despacho = sinDesp.length;
+    tot.docentes_sin_centro = f.centro_id !== undefined ? 0 : (adscritos[0] || 0);
+    return {
+      curso_academico: curso, totales: tot, desajustes: desaj,
+      por_centro: Object.keys(porCentro).map(function (k) { return porCentro[k]; }).sort(function (a, b) { return strcmp(a.codigo, b.codigo); }),
+      por_edificio: Object.keys(porEdificio).map(function (k) { return porEdificio[k]; }).sort(function (a, b) { return strcmp(a.centro_codigo + a.codigo, b.centro_codigo + b.codigo); })
+    };
+  }
+  function horasTexto(h) {
+    var s = (Math.round(h * 100) / 100).toFixed(2).replace('.', ',');
+    var ent = s.split(',')[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (ent + ',' + s.split(',')[1]).replace(/0+$/, '').replace(/,$/, '');
+  }
+  function mensajeDesajuste(k, x) {
+    var dnd = x.centro_codigo + ' · ' + x.edificio_codigo + ' · ' + x.despacho_codigo + ' (puesto ' + x.numero + ')';
+    if (k === 'no_vinculado') { return '«' + x.ocupante + '» ocupa ' + dnd + ' pero no está vinculado a ningún docente del censo.'; }
+    if (k === 'otro_centro') { return x.docente_nombre + ' ocupa ' + dnd + ', pero su mayoría docente está en ' + x.centro_mayoria_codigo + ' (' + x.titulacion_codigo + ').'; }
+    return x.docente_nombre + ' ocupa ' + dnd + ' y otro puesto más.';
+  }
+  function listaDesajustes(datos, f, tipo) {
+    var r = [];
+    puestosFiltrados(datos, f).forEach(function (x) {
+      x.desajustes.forEach(function (k) {
+        if (tipo !== '' && k !== tipo) { return; }
+        r.push({ tipo: k, descripcion: DESAJUSTES[k], mensaje: mensajeDesajuste(k, x), centro_codigo: x.centro_codigo, edificio_codigo: x.edificio_codigo,
+          despacho_id: x.despacho_id, despacho_codigo: x.despacho_codigo, puesto_id: x.id, puesto_numero: x.numero, ocupante: x.ocupante,
+          docente_id: x.docente_id, docente_identificador: x.docente_identificador });
+      });
+    });
+    if (tipo === '' || tipo === 'sin_despacho') {
+      sinDespachoFiltrados(datos, f).forEach(function (s) {
+        r.push({ tipo: 'sin_despacho', descripcion: DESAJUSTES.sin_despacho,
+          mensaje: s.nombre + ' (' + s.identificador + ') imparte ' + horasTexto(s.horas) + ' h y no tiene despacho' + (s.centro_codigo ? '; su centro de adscripción es ' + s.centro_codigo + '.' : '.'),
+          centro_codigo: s.centro_codigo, edificio_codigo: null, despacho_id: null, despacho_codigo: null, puesto_id: null, puesto_numero: null,
+          ocupante: null, docente_id: s.docente_id, docente_identificador: s.identificador });
+      });
+    }
+    return r;
+  }
+  /** Vincula ocupantes con el censo por nombre o identificador (coincidencia única). */
+  function vincularOcupantes() {
+    var indice = {};
+    bd.docente.forEach(function (d) {
+      [d.nombre, d.identificador].forEach(function (t) { var k = dep.pod.normalizar(t); (indice[k] = indice[k] || {})[d.id] = true; });
+    });
+    var pend = bd.puesto.filter(function (pu) { return !pu.docente_id && pu.estado !== 'libre' && pu.ocupante !== null && pu.ocupante !== undefined; })
+      .sort(function (a, b) { return a.id - b.id; });
+    var vinc = 0, sin = [], amb = [];
+    pend.forEach(function (pu) {
+      var ids = Object.keys(indice[dep.pod.normalizar(pu.ocupante)] || {});
+      var dc = porId('despacho', pu.despacho_id).codigo;
+      if (ids.length === 1) { pu.docente_id = parseInt(ids[0], 10); vinc++; } else if (ids.length > 1) { amb.push({ puesto_id: pu.id, ocupante: pu.ocupante, despacho_codigo: dc }); } else { sin.push({ puesto_id: pu.id, ocupante: pu.ocupante, tipo_ocupante: pu.tipo_ocupante, despacho_codigo: dc }); }
+    });
+    return { revisados: pend.length, vinculados: vinc, ambiguos: amb, sin_coincidencia: sin };
+  }
+  function sinOrden(r) { r.cuerpo.datos.forEach(function (x) { delete x._orden; }); return r; }
+  function ocupacion(accion, p) {
+    if (accion === 'VINCULAR') { var v = vincularOcupantes(); guardar(); return ok(v, 200, 'VINCULAR_OK'); }
+    var curso = cursoDe(p);
+    var datos = ocupacionDatos(curso);
+    if (accion === 'RESUMEN') {
+      var r = resumenOcupacion(datos, filtrosOcupacion(p), curso);
+      r.clases = copia(CLASES); r.tipos_desajuste = copia(DESAJUSTES);
+      return ok(r, 200, 'RESUMEN_OK');
+    }
+    if (accion === 'PUESTOS') {
+      var lp = copia(puestosFiltrados(datos, filtrosOcupacion(p))); lp.forEach(function (x, i) { x._orden = i; });
+      var cl = Object.keys(CLASES);
+      return sinOrden(paginarLista(lp, p, {
+        ubicacion: function (x) { return x._orden; }, ocupante: function (x) { return String(x.ocupante === null ? '' : x.ocupante); },
+        clase: function (x) { return cl.indexOf(x.clase); }, horas: function (x) { return x.horas; }
+      }, 'PUESTOS_OK'));
+    }
+    if (accion === 'DESPACHOS') {
+      var pd = {}, orden = [];
+      puestosFiltrados(datos, filtrosOcupacion(p)).forEach(function (x) {
+        var k = x.despacho_id;
+        if (!pd[k]) {
+          pd[k] = { id: k, codigo: x.despacho_codigo, capacidad: x.capacidad, tipologia: x.tipologia, estado: x.estado_despacho, planta_numero: x.planta_numero,
+            edificio_id: x.edificio_id, edificio_codigo: x.edificio_codigo, centro_id: x.centro_id, centro_codigo: x.centro_codigo,
+            puestos: 0, docente_pod: 0, investigador: 0, sin_pod: 0, reservado: 0, libre: 0, desajustes: 0, ocupantes: [], _orden: orden.length };
+          orden.push(k);
+        }
+        var d = pd[k];
+        d.puestos++; d[x.clase]++; d.desajustes += x.desajustes.length;
+        if (x.ocupante !== null && x.estado !== 'libre') { d.ocupantes.push({ numero: x.numero, nombre: x.ocupante, clase: x.clase, desajustes: x.desajustes.slice() }); }
+      });
+      return sinOrden(paginarLista(orden.map(function (k) { return pd[k]; }), p, {
+        ubicacion: function (d) { return d._orden; }, libres: function (d) { return d.libre; }, desajustes: function (d) { return d.desajustes; }
+      }, 'DESPACHOS_OK'));
+    }
+    // DESAJUSTES
+    var tipo = String(p.tipo || '');
+    if (tipo !== '' && !DESAJUSTES[tipo]) { err(422, 'VALIDACION', 'Filtro no válido.', { tipo: 'Use ' + Object.keys(DESAJUSTES).join(', ') + '.' }); }
+    var ld = listaDesajustes(datos, filtrosOcupacion(p), tipo); ld.forEach(function (x, i) { x._orden = i; });
+    return sinOrden(paginarLista(ld, p, { ubicacion: function (x) { return x._orden; }, tipo: function (x) { return x.tipo; } }, 'DESAJUSTES_OK'));
+  }
+
+  // ---------------------------------------------------------------- vínculo del puesto (PuestoControlador)
+  /** Antes de validar: el vínculo se pierde si cambia el ocupante; con docente se toma su nombre y tipo. */
+  function prepararPuesto(entrada, actual, enviado) {
+    var tiene = function (k) { return Object.prototype.hasOwnProperty.call(enviado, k); };
+    if (actual && !tiene('docente_id') && enviado.ocupante !== undefined && enviado.ocupante !== null &&
+        dep.pod.normalizar(enviado.ocupante) !== dep.pod.normalizar(actual.ocupante)) {
+      entrada.docente_id = null;
+    }
+    var did = entrada.docente_id;
+    if (did !== null && did !== undefined && did !== '' && /^\d+$/.test(String(did)) && entrada.estado !== 'libre') {
+      var doc = porId('docente', parseInt(did, 10));
+      if (doc) {
+        entrada.ocupante = doc.nombre;
+        if (!tiene('tipo_ocupante') || entrada.tipo_ocupante === null || entrada.tipo_ocupante === '' || entrada.tipo_ocupante === undefined) {
+          entrada.tipo_ocupante = esCategoriaInvestigador(categoriaDe(doc).codigo) ? 'investigador' : 'docente';
+        }
+      }
+    }
   }
 
   // ------------------------------------------------------------ CRUD genérico
@@ -902,7 +1338,9 @@
     var id, actual, datos;
     switch (accion) {
       case 'ADD':
-        datos = validarDatos(nombre, p, null);
+        var entrada = copia(p);
+        if (nombre === 'puesto') { prepararPuesto(entrada, null, p); }
+        datos = validarDatos(nombre, entrada, null);
         if (reglas.antesDeGuardar) { reglas.antesDeGuardar(datos, null); }
         bd.seq[nombre] = (bd.seq[nombre] || 0) + 1;
         datos.id = bd.seq[nombre];
@@ -916,6 +1354,7 @@
         actual = cargarRegistro(nombre, id);
         var mezcla = copia(actual);
         def.campos.forEach(function (c) { if (Object.prototype.hasOwnProperty.call(p, c)) { mezcla[c] = p[c]; } });
+        if (nombre === 'puesto') { prepararPuesto(mezcla, actual, p); }
         datos = validarDatos(nombre, mezcla, actual);
         if (reglas.antesDeGuardar) { reglas.antesDeGuardar(datos, actual); }
         Object.keys(datos).forEach(function (c) { actual[c] = datos[c]; });
@@ -936,6 +1375,7 @@
         }
         if (reglas.antesDeBorrar) { reglas.antesDeBorrar(actual); }
         bd[nombre] = bd[nombre].filter(function (f) { return f.id !== id; });
+        if (nombre === 'docente') { bd.puesto.forEach(function (pu) { if (pu.docente_id === id) { pu.docente_id = null; } }); }   // ON DELETE SET NULL
         guardar();
         return ok({ id: id }, 200, 'DELETE_OK');
 
@@ -982,7 +1422,8 @@
     centro: ACCIONES_CRUD, edificio: ACCIONES_CRUD, planta: ACCIONES_CRUD,
     despacho: ACCIONES_CRUD.concat(['OCUPACION']), puesto: ACCIONES_CRUD,
     censo: ['RESUMEN', 'CURSOS'], importacion: ['PLANTILLA', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'SEARCH', 'SEARCH_BY', 'SHOWCURRENT'],
-    docente: ACCIONES_CRUD, docencia: ACCIONES_CRUD, departamento: ACCIONES_CRUD, categoria: ACCIONES_CRUD, titulacion: ACCIONES_CRUD, asignatura: ACCIONES_CRUD
+    docente: ACCIONES_CRUD, docencia: ACCIONES_CRUD, departamento: ACCIONES_CRUD, categoria: ACCIONES_CRUD, titulacion: ACCIONES_CRUD, asignatura: ACCIONES_CRUD,
+    mayoria: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'CENTROS', 'REGLAS'], ocupacion: ['RESUMEN', 'DESPACHOS', 'PUESTOS', 'DESAJUSTES', 'VINCULAR']
   };
 
   function usuarioDelToken(token) {
@@ -1056,11 +1497,13 @@
         if (accion === 'LOGOUT') { bd.tokens = bd.tokens.filter(function (x) { return x !== token; }); guardar(); return ok(null, 200, 'LOGOUT_OK'); }
         return ok(usuario, 200, 'ME_OK');
       }
-      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E2', version: '2.0.0', esquema: 2, demo: true }, 200, 'PING_OK'); }
+      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E3', version: '3.0.0', esquema: 3, demo: true }, 200, 'PING_OK'); }
       if (controlador === 'censo') {
         return accion === 'RESUMEN' ? resumenCenso(params) : ok({ cursos: cursos(), curso_defecto: cursoPorDefecto() }, 200, 'CURSOS_OK');
       }
       if (controlador === 'importacion') { return importacion(accion, params); }
+      if (controlador === 'mayoria') { return mayoria(accion, params); }
+      if (controlador === 'ocupacion') { return ocupacion(accion, params); }
       if (controlador === 'docente') {
         cursoConsulta = cursoDe(params);
         if (accion === 'SHOWCURRENT') { return docenteDetalle(params); }
@@ -1077,7 +1520,13 @@
         var d = VISTAS.despacho(cargarRegistro('despacho', idValido(params)));
         var puestos = donde('puesto', function (p) { return p.despacho_id === d.id; })
           .sort(function (a, b) { return a.numero - b.numero; })
-          .map(function (p) { return { id: p.id, numero: p.numero, estado: p.estado, ocupante: p.ocupante, tipo_ocupante: p.tipo_ocupante }; });
+          .map(function (p) { return { id: p.id, numero: p.numero, estado: p.estado, ocupante: p.ocupante, tipo_ocupante: p.tipo_ocupante, docente_id: p.docente_id || null }; });
+        var info = {};
+        ocupacionDatos(cursoDe(params)).puestos.forEach(function (x) { if (x.despacho_id === d.id) { info[x.id] = x; } });
+        puestos.forEach(function (pu) {
+          var x = info[pu.id];
+          ['clase', 'docente_identificador', 'horas', 'titulacion_codigo', 'centro_mayoria_codigo', 'desajustes'].forEach(function (k) { pu[k] = x ? x[k] : null; });
+        });
         return ok({
           despacho: d, puestos: puestos,
           resumen: {

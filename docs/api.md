@@ -1,4 +1,4 @@
-# PODSpace · Referencia de la API (E1 + E2)
+# PODSpace · Referencia de la API (E1 + E2 + E3)
 
 ## Convenciones
 
@@ -108,7 +108,7 @@ Cada fila incluye la ubicación (`centro_codigo`, `centro_nombre`, `edificio_cod
 - No se puede bajar la capacidad por debajo de los puestos ocupados o reservados → `409 CAPACIDAD_INSUFICIENTE`.
 - Un despacho con puestos ocupados o reservados no se borra → `409 DESPACHO_OCUPADO`. Si está libre, se borra con sus puestos.
 
-**`despacho/OCUPACION`** (`id`) → el despacho con su ubicación y `puestos: [ { id, numero, estado, ocupante, tipo_ocupante } ]`.
+**`despacho/OCUPACION`** (`id`, `curso_academico` opcional) → el despacho con su ubicación y `puestos: [ { id, numero, estado, ocupante, tipo_ocupante, docente_id, docente_identificador, clase, horas, titulacion_codigo, centro_mayoria_codigo, desajustes[] } ]`. Los campos desde `docente_id` son de la E3 (ver más abajo).
 
 ### `puesto`
 | Campo | Tipo | Reglas |
@@ -118,8 +118,9 @@ Cada fila incluye la ubicación (`centro_codigo`, `centro_nombre`, `edificio_cod
 | `estado` | opción | `libre`, `ocupado`, `reservado` |
 | `ocupante` | texto ≤ 150 | Obligatorio si `ocupado` |
 | `tipo_ocupante` | opción | `docente`, `investigador`, `pas`, `otro`; obligatorio si `ocupado` |
+| `docente_id` | id de `docente` (E3) | Opcional. Si se indica, `ocupante` toma el nombre del censo y `tipo_ocupante`, si no se envía, pasa a `docente` o `investigador` según la categoría |
 
-Si el estado es `libre`, `ocupante` y `tipo_ocupante` se vacían. `ADD` con el despacho lleno → `409 CAPACIDAD_COMPLETA`. `DELETE` de un puesto no libre → `409 PUESTO_EN_USO`.
+Si el estado es `libre`, `ocupante`, `tipo_ocupante` y `docente_id` se vacían. Si en un `EDIT` cambia el texto de `ocupante` y no se envía `docente_id`, el vínculo se pierde. Filtros E3 de `SEARCH_BY`: `docente_id` y `vinculado` (`si`, o `no` para los no libres sin vínculo). `q` busca también por identificador. `ADD` con el despacho lleno → `409 CAPACIDAD_COMPLETA`. `DELETE` de un puesto no libre → `409 PUESTO_EN_USO`.
 
 ### `inventario`
 - `RESUMEN` → `centros`, `edificios`, `plantas`, `despachos`, `capacidad_total`, `puestos_ocupados`, `puestos_reservados`, `puestos_libres`, `porcentaje_ocupacion`, `por_tipologia[]`, `por_centro[]`.
@@ -198,6 +199,43 @@ La migración crea diez categorías habituales: CU, TU, CEU, TEU, PCD, PAD, PAS,
   - `ultima_importacion`, `cursos[]`.
 - **`CURSOS`** devuelve `cursos[]` y `curso_defecto`.
 
+## E3 · Mayoría docente y ocupación
+
+Las reglas de cálculo y desempate, las clases de puesto y los desajustes están en [mayoria_docente.md](mayoria_docente.md). Todas las acciones admiten `curso_academico` (por defecto, el último con POD). Los listados paginan como `SEARCH` (`pagina`, `tam_pagina`, `orden`, `dir`).
+
+### `mayoria` (RF-04)
+
+| Acción | Devuelve |
+|---|---|
+| `SEARCH` / `SEARCH_BY` | Docentes con POD y su mayoría: `id`, `identificador`, `nombre`, categoría, departamento, `horas`, `titulacion_id/codigo/nombre/horas/porcentaje`, `centro_id/codigo/horas/porcentaje`, `empate_titulacion`, `regla_titulacion`, `empate_centro`, `regla_centro`, `titulacion_en_otro_centro`. Filtros: `centro_id` (de adscripción; `0` = sin centro), `titulacion_id` (mayoritaria), `departamento_id`, `categoria_id`, `empate=si`, `otro_centro=si`, `q`. Orden: `nombre`, `horas`, `porcentaje`, `titulacion`, `centro` |
+| `SHOWCURRENT` (`id`) | El docente con `mayoria` (incluye `por_titulacion[]` y `por_centro[]`, con horas y %), `reglas` y `puestos[]` que ocupa. `mayoria` es `null` si no tiene horas en el curso |
+| `CENTROS` | `docentes_con_pod`, `docentes_sin_centro` y `centros[]`: `docentes_adscritos`, `horas_adscritos`, `horas_en_el_centro`, `empates`, `por_categoria[]`, `por_titulacion[]`, `docentes_que_imparten`, `horas_impartidas`, `despachos`, `puestos`, `balance` |
+| `REGLAS` | `centro`, `centro_descripcion`, `desempate_titulacion[]` y `desempate_centro[]` (`regla`, `descripcion`) en vigor |
+
+`docente/SHOWCURRENT` incluye también `mayoria` y `puestos`.
+
+### `ocupacion` (RF-05)
+
+Filtros comunes:
+- `centro_id`, `edificio_id`;
+- `titulacion_id` (titulación mayoritaria del ocupante);
+- `estado` (del despacho: `libre`, `parcial`, `completo`);
+- `clase` (`docente_pod`, `investigador`, `sin_pod`, `reservado`, `libre`);
+- `desajustes=si`;
+- `q` (ocupante, identificador, despacho o edificio).
+
+Un filtro no válido → `422 VALIDACION`.
+
+| Acción | Devuelve |
+|---|---|
+| `RESUMEN` | `totales` (`despachos`, `puestos`, `ocupados`, `con_desajuste`, una cifra por clase, `docentes_pod`, `docentes_sin_despacho`, `docentes_sin_centro`), `desajustes` (número por tipo), `por_centro[]` (lo mismo por centro, más `docentes_pod` adscritos, `docentes_sin_despacho` y `balance`), `por_edificio[]`, `clases` y `tipos_desajuste` (clave → etiqueta) |
+| `DESPACHOS` | Un elemento por despacho: ubicación, `estado`, `capacidad`, `puestos`, una cifra por clase, `desajustes` y `ocupantes[]` (`numero`, `nombre`, `clase`, `desajustes[]`). Orden: `ubicacion`, `libres`, `desajustes` |
+| `PUESTOS` | Un elemento por puesto: ubicación, `estado`, `clase`, `ocupante`, `tipo_ocupante`, `docente_id`, `docente_identificador`, `categoria_codigo`, `horas`, `titulacion_codigo`, `centro_mayoria_codigo`, `desajustes[]`, `estado_despacho`. Orden: `ubicacion`, `ocupante`, `clase`, `horas` |
+| `DESAJUSTES` | `tipo`, `descripcion`, `mensaje` (frase lista para mostrar), ubicación, puesto y docente. Filtro extra `tipo` |
+| `VINCULAR` (POST) | Vincula con el censo los ocupantes que coinciden con un único docente. Devuelve `revisados`, `vinculados`, `ambiguos[]` y `sin_coincidencia[]` |
+
+Los totales de `RESUMEN` cuadran siempre con `PUESTOS`, `DESPACHOS` y `DESAJUSTES` para los mismos filtros.
+
 ## Ejemplos con curl
 
 ```bash
@@ -218,6 +256,13 @@ curl -s -X POST "$API?controlador=importacion&action=APLICAR" -H "Authorization:
 ```
 
 `upload_max_filesize` es 2M por defecto en Debian: para ficheros mayores (hasta `pod.max_bytes`), use JSON con `contenido_base64`, como hace el asistente.
+
+```bash
+# E3: ocupación de un centro y docentes con empate
+curl -s "$API?controlador=ocupacion&action=RESUMEN&centro_id=1" -H "Authorization: Bearer $TOKEN"
+curl -s "$API?controlador=mayoria&action=SEARCH_BY&empate=si" -H "Authorization: Bearer $TOKEN"
+curl -s -X POST "$API?controlador=ocupacion&action=VINCULAR" -H "Authorization: Bearer $TOKEN"
+```
 
 ## CORS
 

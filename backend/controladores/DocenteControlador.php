@@ -144,6 +144,10 @@ class DocenteControlador extends ControladorCrud
         $fila['desglose'] = $desglose;
         $fila['por_titulacion'] = array_values($porTit);
         $fila['cursos'] = $st->fetchAll(PDO::FETCH_COLUMN);
+        // E3: mayoría docente del curso y puestos que ocupa
+        $may = Mayoria::delCurso($this->bd, $this->config, $this->curso);
+        $fila['mayoria'] = $may[(int)$fila['id']] ?? null;
+        $fila['puestos'] = MayoriaControlador::puestosDe($this->bd, (int)$fila['id']);
         return $this->ok($fila, 200, 'SHOWCURRENT_OK');
     }
 }

@@ -1,4 +1,4 @@
-# PODSpace · Manual de instalación (E1 + E2)
+# PODSpace · Manual de instalación (E1 + E2 + E3)
 
 ## 1. Requisitos
 
@@ -20,8 +20,8 @@ No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incl
 ## 2. Instalación
 
 ```bash
-unzip podspace-e1-1.0.0.zip
-cd podspace-e1-1.0.0
+unzip podspace-e3-3.0.0.zip
+cd podspace-e3-3.0.0
 sudo ./instalar.sh --demo
 ```
 
@@ -81,6 +81,19 @@ sudo ./instalar.sh --demo     # …o, además, cargar el POD de ejemplo si el ce
 - El inventario, la ocupación y los usuarios de la E1 quedan como estaban.
 - El `config.php` de la E1 se conserva y sigue valiendo: las claves nuevas (`censo`, `pod`) toman los valores de `config.ejemplo.php` mientras no se añadan.
 
+**De la E2 a la E3** (probado sobre una instalación real de la E2 con Apache, con datos añadidos a mano):
+
+```bash
+unzip podspace-e3-3.0.0.zip && cd podspace-e3-3.0.0
+sudo ./instalar.sh            # mismas carpetas que la E2
+```
+
+- Se aplica la migración `003_e3_ocupacion.sql`. Solo **añade** la columna `puesto.docente_id`, con su índice y su clave ajena (`ON DELETE SET NULL`).
+- La misma migración vincula con el censo los ocupantes cuyo nombre o identificador coincide con un único docente. No cambia el texto de ningún ocupante.
+- El inventario, el censo, el POD y los usuarios quedan igual: se comprobaron recuentos y sumas de control antes y después.
+- Las claves nuevas (`mayoria`, `ocupacion`) toman sus valores de `config.ejemplo.php`.
+- También se puede actualizar directamente de la E1 a la E3: se aplican la 002 y la 003 seguidas.
+
 Se recomienda una copia de seguridad previa:
 
 ```bash
@@ -109,6 +122,10 @@ Solo se editan estos dos ficheros (RNF-03).
 | `pod.tiempo_maximo` (E2) | Segundos para validar o aplicar una carga (120) |
 | `pod.max_inconsistencias` (E2) | Inconsistencias que se guardan en el informe (5000) |
 | `pod.columnas` (E2) | **Nombres de columna aceptados** en el CSV para cada dato. Si el POD de un curso trae otra cabecera, se añade aquí. Ver [formato_pod.md](formato_pod.md) |
+| `mayoria.centro` (E3) | `horas_centro` (centro en el que más horas imparte) o `titulacion` (centro de la titulación mayoritaria) |
+| `mayoria.desempate_titulacion` (E3) | Orden de las reglas de desempate de la titulación: `centro_despacho`, `centro_mayoritario`, `mas_asignaturas` (`codigo` siempre cierra). Ver [mayoria_docente.md](mayoria_docente.md) |
+| `mayoria.desempate_centro` (E3) | Orden de las reglas de desempate del centro: `centro_despacho`, `centro_titulacion` (`codigo` siempre cierra) |
+| `ocupacion.categorias_investigador` (E3) | Códigos de categoría que cuentan como personal investigador en el informe de ocupación (`['INV']`) |
 | `depuracion` | `true` muestra el detalle técnico de los errores. **Debe ser `false` en producción** |
 
 **`web/config.js`**

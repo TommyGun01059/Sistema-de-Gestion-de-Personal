@@ -48,4 +48,49 @@ abstract class Controlador
             'cuerpo' => array_merge(['ok' => true, 'codigo' => $codigo, 'datos' => $datos], $extra),
         ];
     }
+
+    /**
+     * Paginación y orden de una lista ya calculada en PHP (mismas reglas y
+     * mensajes que ControladorCrud): pagina, tam_pagina, orden, dir.
+     *
+     * @param array $ordenes clave => callable(fila) que da el valor por el que ordenar
+     */
+    protected function paginarLista(array $lista, array $p, array $ordenes, string $codigo): array
+    {
+        $cfg = $this->config['paginacion'] ?? [];
+        $tamMax = (int)($cfg['tam_maximo'] ?? 100);
+        $entero = function ($v, string $campo) {
+            if (!preg_match('/^\d+$/', (string)$v) || (int)$v < 1) {
+                throw new ErrorApi(422, 'VALIDACION', 'Parámetro de paginación no válido.', [$campo => 'Debe ser un entero mayor que 0.']);
+            }
+            return (int)$v;
+        };
+        $pagina = $entero($p['pagina'] ?? 1, 'pagina');
+        $tam = $entero($p['tam_pagina'] ?? ($cfg['tam_defecto'] ?? 10), 'tam_pagina');
+        if ($tam > $tamMax) {
+            throw new ErrorApi(422, 'VALIDACION', 'Tamaño de página demasiado grande.', ['tam_pagina' => "Como máximo {$tamMax}."]);
+        }
+        $clave = (string)($p['orden'] ?? '');
+        if (!isset($ordenes[$clave])) {
+            $clave = (string)array_keys($ordenes)[0];
+        }
+        $dir = strtolower((string)($p['dir'] ?? 'asc')) === 'desc' ? -1 : 1;
+        $f = $ordenes[$clave];
+        $indices = array_keys($lista);
+        usort($indices, function ($a, $b) use ($lista, $f, $dir) {
+            $x = $f($lista[$a]);
+            $y = $f($lista[$b]);
+            $c = is_string($x) || is_string($y) ? strcmp(Texto::normalizar((string)$x), Texto::normalizar((string)$y)) : ($x <=> $y);
+            return $c !== 0 ? $dir * $c : $a <=> $b;   // estable: a igualdad, el orden de origen
+        });
+        $total = count($lista);
+        $trozo = [];
+        foreach (array_slice($indices, ($pagina - 1) * $tam, $tam) as $i) {
+            $trozo[] = $lista[$i];
+        }
+        return $this->ok($trozo, 200, $codigo, ['paginacion' => [
+            'pagina' => $pagina, 'tam_pagina' => $tam, 'total' => $total, 'paginas' => (int)max(1, ceil($total / $tam)),
+            'orden' => $clave, 'dir' => $dir === 1 ? 'asc' : 'desc',
+        ]]);
+    }
 }

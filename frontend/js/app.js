@@ -26,7 +26,10 @@
     { patron: /^\/departamentos$/, vista: 'departamentos', menu: 'catalogos' },
     { patron: /^\/categorias$/, vista: 'categorias', menu: 'catalogos' },
     { patron: /^\/titulaciones$/, vista: 'titulaciones', menu: 'catalogos' },
-    { patron: /^\/asignaturas$/, vista: 'asignaturas', menu: 'catalogos' }
+    { patron: /^\/asignaturas$/, vista: 'asignaturas', menu: 'catalogos' },
+    // E3: mayoría docente y ocupación
+    { patron: /^\/ocupacion$/, vista: 'ocupacion', menu: 'informes' },
+    { patron: /^\/mayoria$/, vista: 'mayoria', menu: 'informes' }
   ];
 
   function analizarHash() {

@@ -52,12 +52,19 @@
     /**
      * def = { controlador, titulo, descripcion, icono, textoNuevo, columnas, filtros, formulario(fila),
      *         entidad, nombreFila(fila), enlaceFila(fila), ordenDefecto }
+     * Opciones (E3):
+     *   soloLectura   sin alta, edición ni borrado (solo el enlace al detalle, si lo hay)
+     *   accionLista   acción fija para listar (p. ej. 'PUESTOS') en vez de SEARCH / SEARCH_BY
+     *   botones       HTML de los botones de la cabecera (sustituye a «Nuevo …»)
+     *   antesDeTabla  HTML que va entre los filtros y la tabla (p. ej. un resumen)
+     *   alCargar(respuesta, filtros, cont)  se llama tras cada carga
      */
     crearVista: function (def) {
       return {
         titulo: def.titulo,
         render: function (cont, ruta) {
-          var est = estados[def.controlador] || (estados[def.controlador] = { pagina: 1, orden: def.ordenDefecto || null, dir: 'asc', filtros: {} });
+          var claveEstado = def.clave || def.controlador;
+          var est = estados[claveEstado] || (estados[claveEstado] = { pagina: 1, orden: def.ordenDefecto || null, dir: 'asc', filtros: {} });
           // Filtros que llegan en la URL (#/despachos?edificio_id=3) mandan sobre los guardados
           var q = ruta.query || {};
           if (Object.keys(q).length) {
@@ -69,7 +76,9 @@
           cont.innerHTML =
             '<div class="cabecera-vista"><div><h1 class="h3 mb-1"><i class="bi ' + def.icono + ' me-2" aria-hidden="true"></i>' + ui.esc(def.titulo) + '</h1>' +
             '<p class="text-body-secondary mb-0">' + ui.esc(def.descripcion || '') + '</p></div>' +
-            '<button type="button" class="btn btn-primary" data-accion="nuevo"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>' + ui.esc(def.textoNuevo) + '</button></div>' +
+            (def.soloLectura ? '<div class="d-flex flex-wrap gap-2">' + (def.botones || '') + '</div>'
+              : '<button type="button" class="btn btn-primary" data-accion="nuevo"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>' + ui.esc(def.textoNuevo) + '</button>') + '</div>' +
+            (def.antesDeTabla || '') +
             '<div class="card shadow-sm"><div class="card-body">' +
             ((def.filtros || []).length ? '<button type="button" class="btn btn-sm btn-outline-secondary w-100 mb-3 d-md-none" data-accion="ver-filtros" aria-controls="filtros-' + def.controlador + '" aria-expanded="false"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filtros</button>' : '') +
             '<form id="filtros-' + def.controlador + '" class="row g-2 align-items-end mb-3 filtros' + (Object.keys(est.filtros).some(function (k) { return est.filtros[k]; }) ? '' : ' cerrados') + '" role="search" aria-label="Filtros de ' + ui.esc(def.titulo) + '"></form>' +
@@ -171,9 +180,10 @@
             var hayFiltros = Object.keys(filtrosActivos).length > 0;
             var params = Object.assign({}, filtrosActivos, { pagina: est.pagina, tam_pagina: (window.PODSPACE_CONFIG || {}).TAM_PAGINA || 10 });
             if (est.orden) { params.orden = est.orden; params.dir = est.dir; }
-            return PS.api.llamar(def.controlador, hayFiltros ? 'SEARCH_BY' : 'SEARCH', params).then(function (r) {
+            return PS.api.llamar(def.controlador, def.accionLista || (hayFiltros ? 'SEARCH_BY' : 'SEARCH'), params).then(function (r) {
               if (r.paginacion.pagina > r.paginacion.paginas && r.paginacion.total > 0) { est.pagina = r.paginacion.paginas; return cargar(); }
               pintar(r.datos, r.paginacion, hayFiltros);
+              if (def.alCargar) { def.alCargar(r, filtrosActivos, cont); }
             }, function (e) {
               zonaTabla.innerHTML = ui.error(e, cargar);
             });
@@ -181,7 +191,8 @@
 
           function pintar(filas, pag, hayFiltros) {
             if (!filas.length) {
-              zonaTabla.innerHTML = ui.vacio(hayFiltros ? 'bi-funnel' : def.icono, hayFiltros ? 'Ningún resultado con estos filtros.' : 'Todavía no hay registros. Use «' + def.textoNuevo + '» para crear el primero.');
+              zonaTabla.innerHTML = ui.vacio(hayFiltros ? 'bi-funnel' : def.icono, hayFiltros ? 'Ningún resultado con estos filtros.'
+                : def.soloLectura ? (def.textoVacio || 'No hay datos.') : 'Todavía no hay registros. Use «' + def.textoNuevo + '» para crear el primero.');
               return;
             }
             var ordenActual = est.orden || def.ordenDefecto;
@@ -192,16 +203,18 @@
               var icono = activo ? (est.dir === 'desc' ? 'bi-sort-down' : 'bi-sort-up') : 'bi-arrow-down-up text-body-tertiary';
               return '<th scope="col" class="' + (c.clase || '') + '" aria-sort="' + aria + '"><button type="button" class="btn-orden" data-orden="' + c.orden + '">' +
                 ui.esc(c.etiqueta) + ' <i class="bi ' + icono + '" aria-hidden="true"></i></button></th>';
-            }).join('') + '<th scope="col" class="text-end">Acciones</th>';
+            }).join('') + (def.soloLectura && !def.enlaceFila ? '' : '<th scope="col" class="text-end">' + (def.soloLectura ? '<span class="visually-hidden">Detalle</span>' : 'Acciones') + '</th>');
             var cuerpo = filas.map(function (f) {
               var acciones = '';
               if (def.enlaceFila) {
                 acciones += '<a class="btn btn-sm btn-outline-primary" href="' + def.enlaceFila(f) + '" title="Ver detalle" aria-label="Ver detalle de ' + ui.esc(def.nombreFila(f)) + '"><i class="bi bi-eye" aria-hidden="true"></i></a>';
               }
-              acciones += '<button type="button" class="btn btn-sm btn-outline-secondary" data-editar="' + f.id + '" title="Editar" aria-label="Editar ' + ui.esc(def.nombreFila(f)) + '"><i class="bi bi-pencil" aria-hidden="true"></i></button>' +
-                '<button type="button" class="btn btn-sm btn-outline-danger" data-borrar="' + f.id + '" title="Borrar" aria-label="Borrar ' + ui.esc(def.nombreFila(f)) + '"><i class="bi bi-trash" aria-hidden="true"></i></button>';
+              if (!def.soloLectura) {
+                acciones += '<button type="button" class="btn btn-sm btn-outline-secondary" data-editar="' + f.id + '" title="Editar" aria-label="Editar ' + ui.esc(def.nombreFila(f)) + '"><i class="bi bi-pencil" aria-hidden="true"></i></button>' +
+                  '<button type="button" class="btn btn-sm btn-outline-danger" data-borrar="' + f.id + '" title="Borrar" aria-label="Borrar ' + ui.esc(def.nombreFila(f)) + '"><i class="bi bi-trash" aria-hidden="true"></i></button>';
+              }
               return '<tr>' + def.columnas.map(function (c) { return '<td class="' + (c.clase || '') + '">' + c.render(f) + '</td>'; }).join('') +
-                '<td class="text-end text-nowrap"><div class="btn-group" role="group">' + acciones + '</div></td></tr>';
+                (acciones ? '<td class="text-end text-nowrap"><div class="btn-group" role="group">' + acciones + '</div></td>' : '') + '</tr>';
             }).join('');
             zonaTabla.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr>' + cab + '</tr></thead><tbody>' + cuerpo + '</tbody></table></div>';
             zonaPag.innerHTML = '';
@@ -247,7 +260,7 @@
             }, function (e) { ui.toast(e.mensaje || 'No se ha podido abrir el formulario.', 'danger'); });
           }
 
-          cont.querySelector('[data-accion="nuevo"]').addEventListener('click', function () { abrirFormulario(null); });
+          if (!def.soloLectura) { cont.querySelector('[data-accion="nuevo"]').addEventListener('click', function () { abrirFormulario(null); }); }
           cadena.then(cargar, cargar);
         }
       };

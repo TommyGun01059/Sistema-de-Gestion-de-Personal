@@ -1,5 +1,61 @@
 # Cambios
 
+## 3.0.0 · E3 — Mayoría docente y ocupación actual (27/11/2026)
+
+### Nuevo
+
+**Mayoría docente (RF-04)**
+- Para cada docente con POD:
+  - **titulación mayoritaria**: la de más horas;
+  - **centro de adscripción**: el centro con más horas sumando todas sus titulaciones, o, si se configura, el de la titulación mayoritaria;
+  - desglose de horas y % por titulación y por centro.
+- **Desempates documentados y configurables** (`config.php` → `mayoria`):
+  - titulación: centro del despacho, centro con más horas, más asignaturas, código;
+  - centro: centro del despacho, centro de la titulación, código.
+- Cálculo en céntimos de hora (sin errores de redondeo) y determinista. Cada resultado dice si hubo empate y qué regla lo resolvió.
+- **Población docente por centro**: adscritos, horas, docentes que imparten en el centro, empates, reparto por categoría y titulación, puestos y balance.
+- Pantalla *Informes → Mayoría docente* (filtros por centro, titulación, departamento, categoría, empate y «titulación de otro centro»). Recuadro de mayoría en la ficha del docente, con su despacho actual.
+- API `mayoria`: `SEARCH`, `SEARCH_BY`, `SHOWCURRENT`, `CENTROS`, `REGLAS`. `docente/SHOWCURRENT` añade `mayoria` y `puestos`.
+- Reglas y casos de referencia en [docs/mayoria_docente.md](docs/mayoria_docente.md).
+
+**Informe de ocupación actual (RF-05)**
+- Cada puesto se clasifica como **docente con POD**, **investigador/a**, **sin POD**, **reservado** o **libre**.
+- **Desajustes**:
+  - ocupante no vinculado al censo;
+  - docente fuera de su centro de adscripción;
+  - docente con varios puestos;
+  - docente con POD sin despacho.
+- Filtros: curso, centro, edificio, titulación (mayoritaria), estado del despacho (libre/parcial/completo), clase, «solo con desajustes» y búsqueda.
+- Panel con indicadores y tablas por centro y por edificio. Cada centro muestra sus docentes con POD adscritos, los que no tienen despacho y el balance. Pestañas de despachos, puestos y desajustes, y exportación a CSV.
+- **Totales coherentes con el detalle**: todo sale de la misma lista filtrada. La fila *Total* coincide con los indicadores.
+- **Accesible**: cada clase tiene icono, texto y trama propios (no solo color). Las barras tienen descripción textual y los recuentos van también en columnas.
+- API `ocupacion`: `RESUMEN`, `DESPACHOS`, `PUESTOS`, `DESAJUSTES`, `VINCULAR`. `despacho/OCUPACION` añade la clase, el vínculo y los desajustes de cada puesto.
+
+**Vínculo puesto–docente**
+- `puesto.docente_id` (opcional): con docente, el nombre y el tipo de ocupante salen del censo. Desplegable «Docente del censo» en el formulario del puesto.
+- *Vincular ocupantes* une los ocupantes cuyo nombre o identificador coincide con un único docente, sin tildes ni mayúsculas. Los ambiguos no se tocan.
+
+**Datos y pruebas**
+- Migración `003_e3_ocupacion.sql`: solo añade `puesto.docente_id` (clave ajena `ON DELETE SET NULL`) y vincula las coincidencias exactas.
+- Datos demo con ocupantes coherentes con el censo y desajustes intencionados: 2 no vinculados, 5 fuera de su centro, 2 varios puestos y 51 docentes sin despacho. `bin/cargar_demo.php` vincula al terminar.
+- Pruebas nuevas:
+  - PHPUnit 28: 12 casos de referencia de la mayoría (empates de cada regla, una titulación, sin horas, varios centros, modo titulación, titulación sin centro, totales exactos al céntimo) y 16 de la API (resumen = detalle en 11 combinaciones de filtros, vínculo puesto–docente, población por centro, horas = censo);
+  - Jest 19: los mismos casos de referencia en JS y el modo demo.
+- El modo demo incluye todo lo de la E3, comparado con la API real petición a petición: mismas respuestas.
+
+### Cambios en lo que ya había
+
+- Menú **Informes** (Ocupación de despachos, Mayoría docente). Entre 1200 y 1500 px los iconos del menú se ocultan para que quepa en una línea.
+- El inicio añade el bloque «Ocupación actual».
+- Vista CRUD genérica: opciones `soloLectura`, `accionLista`, `botones`, `antesDeTabla`, `alCargar`, `clave` y `textoVacio`. `Controlador::paginarLista()` pagina y ordena listas calculadas con las mismas reglas que el CRUD.
+- **Corregido:** los textos solo para lector de pantalla dentro de una tabla con scroll horizontal ensanchaban la página en el móvil (`.table-responsive { position: relative }`).
+- Versión 3.0.0, entrega E3, esquema 3. El modo demo guarda sus datos con una clave nueva (`podspace-demo-v3`): los datos de la demo E2 del navegador se regeneran.
+
+### Actualizar desde la E2
+
+`sudo ./instalar.sh` con las mismas carpetas que la E2. Probado sobre una instalación real de la E2 (Apache) con datos añadidos a mano. Recuentos, puestos y docencia se mantuvieron idénticos (comprobado con sumas de control), `config.php` se conservó y un ocupante escrito en minúsculas quedó vinculado a su docente.
+
+
 ## 2.0.0 · E2 — Ingesta del POD y censo docente (20/11/2026)
 
 ### Nuevo

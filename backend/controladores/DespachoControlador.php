@@ -173,10 +173,26 @@ class DespachoControlador extends ControladorCrud
         $id = Validador::id($p);
         $despacho = $this->buscarPorId($id);
         $st = $this->bd->prepare(
-            'SELECT id, numero, estado, ocupante, tipo_ocupante FROM puesto WHERE despacho_id = ? ORDER BY numero'
+            'SELECT id, numero, estado, ocupante, tipo_ocupante, docente_id FROM puesto WHERE despacho_id = ? ORDER BY numero'
         );
         $st->execute([$id]);
         $puestos = $st->fetchAll();
+        // E3: clase de ocupación, vínculo con el censo y desajustes de cada puesto (curso por defecto o el pedido)
+        $ocu = new Ocupacion($this->bd, $this->config, Censo::cursoDe($p, $this->bd, $this->config));
+        $info = [];
+        foreach ($ocu->puestosFiltrados([]) as $x) {
+            if ($x['despacho_id'] === $id) {
+                $info[$x['id']] = $x;
+            }
+        }
+        foreach ($puestos as &$pu) {
+            $x = $info[(int)$pu['id']] ?? null;
+            $pu['docente_id'] = $pu['docente_id'] === null ? null : (int)$pu['docente_id'];
+            foreach (['clase', 'docente_identificador', 'horas', 'titulacion_codigo', 'centro_mayoria_codigo', 'desajustes'] as $k) {
+                $pu[$k] = $x[$k] ?? null;
+            }
+        }
+        unset($pu);
         $resumen = [
             'capacidad' => (int)$despacho['capacidad'],
             'ocupados' => (int)$despacho['puestos_ocupados'],

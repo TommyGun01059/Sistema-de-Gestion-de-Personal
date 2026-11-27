@@ -1,4 +1,4 @@
-# Adaptar PODSpace E1 al esqueleto del cliente
+# Adaptar PODSpace al esqueleto del cliente
 
 Este código se escribió **desde cero imitando el estilo esqueleto** (`controlador` + `action`, acciones `ADD / EDIT / DELETE / SEARCH_BY / SEARCH / SHOWCURRENT`, token Bearer), porque el esqueleto real no estaba disponible. Esta guía indica qué revisar cuando el equipo lo tenga.
 
@@ -32,6 +32,7 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
   - `docencia` guarda las horas por docente, asignatura, grupo y **curso académico**, así que varios cursos conviven.
   - `importacion` guarda el historial de cargas con su informe.
   - Las categorías iniciales (CU, TU, PCD…) están en la migración 002; ajústelas a las figuras reales de la universidad.
+- **Ocupación (E3):** `puesto.docente_id` (migración 003) une el ocupante con el censo. El texto `ocupante` se conserva para el personal que no está en el censo (PAS, visitantes…). Si el esqueleto tiene una entidad «persona» común, ese es el campo que habría que apuntar a ella.
 
 ## 4. Formato del POD (E2)
 
@@ -42,9 +43,16 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
   3. revise el informe de inconsistencias.
 - Si el POD real trae **una fila por asignatura con varios docentes** en la misma celda, o **créditos en lugar de horas**, hay que adaptar `ImportadorPod::analizar()` (y su réplica en `frontend/js/pod.js`). El resto del flujo no cambia.
 
+## 4 bis. Mayoría docente (E3)
+
+- Las reglas de desempate son una **propuesta nuestra**: `config.php` → `mayoria`, documentadas en [mayoria_docente.md](mayoria_docente.md). Hay que validarlas con el cliente; cambiar el orden o el modo de centro no requiere tocar código.
+- Si el cliente usa **créditos** en vez de horas, la mayoría funciona igual: solo cambia la unidad.
+- La regla de «investigador» depende de las categorías de `ocupacion.categorias_investigador` (por defecto `INV`). Hay que ajustarla a las figuras reales: contratados predoctorales, posdoctorales…
+- El cálculo existe dos veces, en PHP (`nucleo/Mayoria.php`) y en JS (`js/mayoria.js`, solo para el modo demo). Cualquier cambio en las reglas va en los dos, y las pruebas de referencia (`MayoriaTest.php` y `mayoria.test.js`) deben seguir en verde.
+
 ## 5. Frontend y prototipo
 
-- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Catálogos.
+- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Informes (E3: Ocupación de despachos, Mayoría docente) · Catálogos.
 - **Revisar** contra los mockups aprobados: textos, orden de columnas y colores (definidos como variables en `css/app.css`).
 - El **modo demo** (`MODO_DEMO: true`) sirve para enseñar el prototipo funcionando sin servidor; el servidor simulado (`js/mock/servidor_mock.js`) reproduce las reglas de la API y sus códigos de error.
 
@@ -53,6 +61,8 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
 - [ ] Cambiar el nombre de los parámetros o del formato si el esqueleto lo exige, en PHP y en `api.js` a la vez.
 - [ ] Pasar las pruebas: `vendor/bin/phpunit` (API) y `npm test` (frontend).
 - [ ] Probar la carga con un POD real del cliente y revisar el informe de inconsistencias.
+- [ ] Validar con el cliente las reglas de desempate de la mayoría docente y las categorías «investigador».
+- [ ] Revisar los desajustes del informe de ocupación con datos reales («Vincular ocupantes» y luego los no vinculados).
 - [ ] Instalar en una Debian 11 limpia con `sudo ./instalar.sh --demo` y hacer el recorrido del manual de usuario.
 - [ ] Comprobar que `config.php` de desarrollo **no** va en el zip (`empaquetar.sh` lo excluye).
 - [ ] Revisar los datos demo: están anonimizados («Docente 001»…), sin nombres reales.

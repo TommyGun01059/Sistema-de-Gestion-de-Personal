@@ -88,6 +88,26 @@ return [
         ],
     ],
 
+    // Mayoría docente (E3). Ver docs/mayoria_docente.md
+    'mayoria' => [
+        // Centro de adscripción: 'horas_centro' (el centro en el que más horas
+        // imparte, sumando sus titulaciones) o 'titulacion' (el de la titulación mayoritaria)
+        'centro' => 'horas_centro',
+        // Desempates de la titulación mayoritaria, en orden. Valores:
+        // centro_despacho, centro_mayoritario, mas_asignaturas. Al final siempre
+        // se aplica el código de titulación (orden alfabético).
+        'desempate_titulacion' => ['centro_despacho', 'centro_mayoritario', 'mas_asignaturas'],
+        // Desempates del centro, en orden: centro_despacho, centro_titulacion.
+        // Al final siempre el código de centro.
+        'desempate_centro' => ['centro_despacho', 'centro_titulacion'],
+    ],
+
+    // Informe de ocupación (E3)
+    'ocupacion' => [
+        // Categorías cuyo personal cuenta como «investigador» si no tiene POD
+        'categorias_investigador' => ['INV'],
+    ],
+
     // true solo en desarrollo: añade el detalle técnico a los errores 500
     'depuracion' => false,
 ];

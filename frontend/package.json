@@ -1,8 +1,8 @@
 {
   "name": "podspace-frontend",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "PODSpace E1 · pruebas del frontend (Jest). El frontend no necesita compilación.",
+  "description": "PODSpace · pruebas del frontend (Jest). El frontend no necesita compilación.",
   "scripts": {
     "test": "jest"
   },

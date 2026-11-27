@@ -8,6 +8,8 @@
  *
  * --forzar VACÍA el inventario y el censo (no los usuarios) antes de cargar.
  *
+ * Al final vincula los ocupantes de los puestos con el censo (E3).
+ *
  * Uso: php bin/cargar_demo.php [--forzar] [--sin-pod]
  */
 require __DIR__ . '/comun.php';
@@ -76,12 +78,15 @@ if ($hayInventario > 0) {
 
 // ------------------------------------------------------------------ POD y censo (E2)
 if (!empty($a['sin_pod'])) {
-    exit(0);
-}
-if ($hayCenso > 0) {
+    cli_info('Sin POD de demostración (--sin-pod).');
+} elseif ($hayCenso > 0) {
     cli_info('El censo docente ya tiene datos: no se carga el POD de demostración.');
-    exit(0);
+} else {
+    cargarPodDemo($bd, $config);
 }
+
+function cargarPodDemo(PDO $bd, array $config): void
+{
 $fichero = PODSPACE_RAIZ . '/datos/pod_demo.csv';
 $imp = new ImportadorPod($config);
 try {
@@ -101,3 +106,8 @@ try {
     cli_fallo('No se ha podido cargar el POD de demostración: ' . $e->getMessage());
 }
 cli_info("POD de demostración cargado ({$r['curso_academico']}): {$r['docentes']} docentes, {$r['filas_cargadas']} filas, {$r['horas_totales']} horas.");
+}
+
+// ------------------------------------------------------------------ E3: vínculo de los ocupantes con el censo
+$v = Ocupacion::vincular($bd);
+cli_info("Ocupantes vinculados al censo: {$v['vinculados']} de {$v['revisados']} (sin coincidencia: " . count($v['sin_coincidencia']) . ').');
