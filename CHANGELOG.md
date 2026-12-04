@@ -1,5 +1,63 @@
 # Cambios
 
+## 4.0.0 · E4 — Asignación de despachos por políticas (04/12/2026)
+
+### Nuevo
+
+**Motor de asignación (RF-06)** — reglas en [docs/asignacion_despachos.md](docs/asignacion_despachos.md)
+- Propone un despacho para cada profesor. Funciona por reglas, sin optimización ni dependencias externas, y es determinista.
+- **Políticas:**
+  - **por titulación:** el docente va al centro de su mayoría docente (E3) y se agrupa con su titulación;
+  - **por departamento:** va al centro de su departamento.
+
+  Con la política por titulación, los **departamentos marcados aparte** (p. ej. Matemáticas) se reparten por departamento.
+- **Prioridad:**
+  - por niveles: Catedráticos (CU, CEU) > Titulares (TU, TEU) > resto del profesorado > Investigadores (INV), configurable en `config.php` → `asignacion.prioridad`;
+  - a igual nivel, más horas en el POD; después, identificador.
+- **Exclusión de invitados sin tutorías.** Campo nuevo `docente.tutorias`, en el formulario y la ficha del docente, con filtro en el censo.
+- **Capacidad:** nunca se supera.
+- **Puestos que no se tocan:** reservados y ocupados por personas a las que no afecta el reparto.
+- **Elección del puesto:**
+  - si se elige «mantener», el docente sigue en su puesto actual cuando ya está en su centro;
+  - si no, va al despacho con más compañeros de su grupo; después, al despacho más pequeño.
+- **Resumen:**
+  - por centro: demanda, puestos, asignados, sin plaza, libres y balance;
+  - por nivel de prioridad;
+  - **desajuste con la mayoría docente antes y después.** En la demo, por titulación, pasa de 52 a 23: el criterio de éxito del plan («no empeora»).
+
+**Escenarios (RF-07)**
+- Cada cálculo se guarda con una **fotografía completa**. Un escenario anterior se recupera exactamente igual aunque cambien los datos, con aviso de «desactualizado».
+- Página *Asignación*:
+  - selector de política, departamentos aparte, «mantener puestos» y nombre del escenario;
+  - indicadores, tablas por centro y por prioridad;
+  - resultado **por profesor** y **por despacho**, con filtros;
+  - **cambio de política sin recargar** y **Volver al anterior**;
+  - historial de escenarios;
+  - **conservar** (no se borran solos; se guardan los últimos 20 sin conservar), renombrar con notas, exportar CSV y borrar.
+- API `asignacion` (`REGLAS`, `CALCULAR`) y `escenario` (`SEARCH`, `SEARCH_BY`, `SHOWCURRENT`, `DOCENTES`, `DESPACHOS`, `EDIT`, `DELETE`).
+- Accesible: el resultado de cada docente y de cada puesto lleva icono y texto, no solo color.
+
+**Datos, modo demo y pruebas**
+- Migración `004_e4_asignacion.sql`: solo añade `docente.tutorias` (1 por defecto) y la tabla `escenario`.
+- Demo: cuatro invitados sin tutorías (D0002, D0060, D0090, D0095).
+- Modo demo con el mismo motor (`js/asignacion.js`). Se ha comparado con el PHP sobre los datos demo y con la API petición a petición: mismas respuestas.
+- Pruebas nuevas:
+  - **PHPUnit 21:** 11 casos de referencia e invariantes del motor y 10 de la API sobre los datos demo;
+  - **Jest 16.**
+
+### Cambios en lo que ya había
+
+- Menú **Asignación**.
+- **Corregido:** si se cambiaba de página mientras la anterior seguía cargando, su resultado podía pintarse encima de la página nueva (por ejemplo, el inicio sobre otra vista). Ahora cada vista pinta en su propio contenedor.
+- Versión 4.0.0, entrega E4, esquema 4. El modo demo guarda sus datos con una clave nueva (`podspace-demo-v4`).
+
+### Actualizar desde la E3
+
+`sudo ./instalar.sh` con las mismas carpetas que la E3.
+- Probado sobre una instalación real de la E3 (Apache) con datos añadidos a mano. Recuentos y sumas de control de puestos, docentes y docencia salieron idénticos, el informe de ocupación también, y `config.php` se conservó.
+- Después de actualizar, marque «Tutorías: No» en los invitados que no las tengan.
+
+
 ## 3.0.0 · E3 — Mayoría docente y ocupación actual (27/11/2026)
 
 ### Nuevo

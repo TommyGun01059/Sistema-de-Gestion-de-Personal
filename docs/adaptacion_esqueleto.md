@@ -50,9 +50,17 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
 - La regla de «investigador» depende de las categorías de `ocupacion.categorias_investigador` (por defecto `INV`). Hay que ajustarla a las figuras reales: contratados predoctorales, posdoctorales…
 - El cálculo existe dos veces, en PHP (`nucleo/Mayoria.php`) y en JS (`js/mayoria.js`, solo para el modo demo). Cualquier cambio en las reglas va en los dos, y las pruebas de referencia (`MayoriaTest.php` y `mayoria.test.js`) deben seguir en verde.
 
+## 4 ter. Asignación de despachos (E4)
+
+- **Tutorías:** el plan excluye a los «invitados sin tutorías». El POD no trae ese dato, así que va en la ficha del docente (`docente.tutorias`). Si el cliente lo tiene en otro sistema, se puede añadir como columna opcional del POD.
+- **Prioridad:** el plan da «Catedráticos > Titulares > Investigadores». El resto del profesorado va entre titulares e investigadores. Es una propuesta que hay que validar; se cambia en `config.php` → `asignacion.prioridad`.
+- **Centro de cada departamento:** se calcula con la mayoría docente. Si el cliente tiene una adscripción oficial, se fija en `asignacion.centro_departamento`.
+- **Escenarios:** son propuestas y no mueven a nadie. Aplicar un escenario a la ocupación real queda fuera de la E4; la E5 compara escenarios y los exporta.
+- El motor existe dos veces, en PHP (`nucleo/Asignacion.php`) y en JS (`js/asignacion.js`, solo para el modo demo). Cualquier cambio de reglas va en los dos, y `AsignacionTest.php` y `asignacion.test.js` deben seguir en verde.
+
 ## 5. Frontend y prototipo
 
-- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Informes (E3: Ocupación de despachos, Mayoría docente) · Catálogos.
+- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Asignación (E4) · Informes (E3: Ocupación de despachos, Mayoría docente) · Catálogos.
 - **Revisar** contra los mockups aprobados: textos, orden de columnas y colores (definidos como variables en `css/app.css`).
 - El **modo demo** (`MODO_DEMO: true`) sirve para enseñar el prototipo funcionando sin servidor; el servidor simulado (`js/mock/servidor_mock.js`) reproduce las reglas de la API y sus códigos de error.
 
@@ -63,6 +71,7 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
 - [ ] Probar la carga con un POD real del cliente y revisar el informe de inconsistencias.
 - [ ] Validar con el cliente las reglas de desempate de la mayoría docente y las categorías «investigador».
 - [ ] Revisar los desajustes del informe de ocupación con datos reales («Vincular ocupantes» y luego los no vinculados).
+- [ ] Validar con el cliente el orden de prioridad, los departamentos que se reparten aparte y el centro de cada departamento. Marcar las tutorías de los invitados.
 - [ ] Instalar en una Debian 11 limpia con `sudo ./instalar.sh --demo` y hacer el recorrido del manual de usuario.
 - [ ] Comprobar que `config.php` de desarrollo **no** va en el zip (`empaquetar.sh` lo excluye).
 - [ ] Revisar los datos demo: están anonimizados («Docente 001»…), sin nombres reales.

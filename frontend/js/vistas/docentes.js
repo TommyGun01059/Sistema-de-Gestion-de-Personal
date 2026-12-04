@@ -13,7 +13,10 @@
         { nombre: 'nombre', etiqueta: 'Nombre', requerido: true, ancho: 'col-md-8', atributos: { maxlength: 150 } },
         { nombre: 'email', etiqueta: 'Correo', tipo: 'email', ancho: 'col-md-12', atributos: { maxlength: 150, autocomplete: 'off' } },
         { nombre: 'categoria_id', etiqueta: 'Categoría', tipo: 'select', requerido: true, ancho: 'col-md-6', cargarOpciones: function () { return PS.opciones.categorias(); } },
-        { nombre: 'departamento_id', etiqueta: 'Departamento', tipo: 'select', requerido: true, ancho: 'col-md-6', cargarOpciones: function () { return PS.opciones.departamentos(); } }
+        { nombre: 'departamento_id', etiqueta: 'Departamento', tipo: 'select', requerido: true, ancho: 'col-md-6', cargarOpciones: function () { return PS.opciones.departamentos(); } },
+        { nombre: 'tutorias', etiqueta: 'Tutorías', tipo: 'select', ancho: 'col-md-6', marcador: 'Sí (por defecto)',
+          opciones: [{ valor: 1, etiqueta: 'Sí, tiene tutorías' }, { valor: 0, etiqueta: 'No tiene tutorías' }],
+          ayuda: 'Los invitados sin tutorías no reciben despacho en la asignación.' }
       ]
     });
   };
@@ -36,6 +39,7 @@
       { nombre: 'categoria_id', etiqueta: 'Categoría', tipo: 'select', ancho: 'col-6 col-md-4 col-lg-2', todos: 'Todas', cargarOpciones: function () { return PS.opciones.categorias(); } },
       { nombre: 'titulacion_id', etiqueta: 'Titulación', tipo: 'select', ancho: 'col-6 col-md-4 col-lg-2', todos: 'Todas', cargarOpciones: function () { return PS.opciones.titulaciones(); } },
       { nombre: 'con_pod', etiqueta: 'POD', tipo: 'select', ancho: 'col-6 col-md-4 col-lg-2', opciones: [{ valor: 'si', etiqueta: 'Con POD' }, { valor: 'no', etiqueta: 'Sin POD' }] },
+      { nombre: 'tutorias', etiqueta: 'Tutorías', tipo: 'select', ancho: 'col-6 col-md-4 col-lg-2', opciones: [{ valor: 'si', etiqueta: 'Con tutorías' }, { valor: 'no', etiqueta: 'Sin tutorías' }] },
       { nombre: 'q', etiqueta: 'Buscar', tipo: 'texto', marcador: 'Nombre, identificador o correo', ancho: 'col-md-8 col-lg-4' }
     ],
     columnas: [
@@ -44,7 +48,10 @@
         return '<a class="fw-semibold" href="#/docentes/' + f.id + '?curso_academico=' + encodeURIComponent(f.curso_academico) + '">' + ui.esc(f.nombre) + '</a>' +
           '<div class="small text-body-secondary">' + ui.esc(f.identificador) + '</div>';
       } },
-      { etiqueta: 'Categoría', orden: 'categoria', render: function (f) { return '<span class="badge text-bg-light border" title="' + ui.esc(f.categoria_nombre) + '">' + ui.esc(f.categoria_codigo) + '</span>'; } },
+      { etiqueta: 'Categoría', orden: 'categoria', render: function (f) {
+        return '<span class="badge text-bg-light border" title="' + ui.esc(f.categoria_nombre) + '">' + ui.esc(f.categoria_codigo) + '</span>' +
+          (f.tutorias === 0 ? '<div class="small text-danger-emphasis mt-1"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Sin tutorías</div>' : '');
+      } },
       { etiqueta: 'Departamento', orden: 'departamento', render: function (f) { return ui.esc(f.departamento_nombre); } },
       { etiqueta: 'Titulaciones', render: function (f) {
         return (f.titulaciones || []).map(function (t) { return '<span class="badge rounded-pill text-bg-light border me-1">' + ui.esc(t) + '</span>'; }).join('') || '<span class="text-body-tertiary">—</span>';

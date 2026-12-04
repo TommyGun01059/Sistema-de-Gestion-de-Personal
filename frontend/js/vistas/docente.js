@@ -95,7 +95,7 @@
           '<li class="breadcrumb-item active" aria-current="page">' + ui.esc(d.identificador) + '</li></ol></nav>' +
           '<div class="cabecera-vista"><div><h1 class="h3 mb-1"><i class="bi bi-person-badge me-2" aria-hidden="true"></i>' + ui.esc(d.nombre) + '</h1>' +
           '<p class="text-body-secondary mb-0"><span class="badge text-bg-light border me-1">' + ui.esc(d.identificador) + '</span>' +
-          ui.esc(d.categoria_nombre) + ' · ' + ui.esc(d.departamento_nombre) + (d.email ? ' · <a href="mailto:' + ui.esc(d.email) + '">' + ui.esc(d.email) + '</a>' : '') + '</p></div>' +
+          ui.esc(d.categoria_nombre) + (d.tutorias === 0 ? ' · <span class="text-danger-emphasis"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i>sin tutorías</span>' : '') + ' · ' + ui.esc(d.departamento_nombre) + (d.email ? ' · <a href="mailto:' + ui.esc(d.email) + '">' + ui.esc(d.email) + '</a>' : '') + '</p></div>' +
           '<div class="d-flex flex-wrap gap-2 align-items-end"><div><label class="form-label small mb-1" for="sel-curso">Curso</label>' +
           '<select class="form-select form-select-sm" id="sel-curso">' + opcionesCurso.map(function (c) {
             return '<option value="' + ui.esc(c) + '"' + (c === curso ? ' selected' : '') + '>' + ui.esc(c) + ((d.cursos || []).indexOf(c) === -1 ? ' (sin POD)' : '') + '</option>';

@@ -12,7 +12,7 @@
 (function (PS) {
   'use strict';
   var CONFIG = window.PODSPACE_CONFIG || {};
-  var ESCRITURA = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'VINCULAR'];
+  var ESCRITURA = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'VINCULAR', 'CALCULAR'];
 
   function ErrorApi(estado, codigo, mensaje, errores) {
     this.name = 'ErrorApi';

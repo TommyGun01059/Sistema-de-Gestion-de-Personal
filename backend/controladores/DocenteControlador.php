@@ -37,13 +37,15 @@ class DocenteControlador extends ControladorCrud
                         'patron' => '/^[^@\s]+@[^@\s]+\.[^@\s]+$/u', 'mensaje_patron' => 'El correo no tiene un formato válido.'],
             'categoria_id' => ['tipo' => 'fk', 'etiqueta' => 'Categoría', 'requerido' => true, 'tabla' => 'categoria'],
             'departamento_id' => ['tipo' => 'fk', 'etiqueta' => 'Departamento', 'requerido' => true, 'tabla' => 'departamento'],
+            // E4: 1 = tiene tutorías, 0 = no (los invitados sin tutorías no reciben despacho)
+            'tutorias' => ['tipo' => 'entero', 'etiqueta' => 'Tutorías', 'min' => 0, 'max' => 1],
         ];
     }
 
     protected function consulta(): string
     {
         $c = $this->bd->quote($this->curso);
-        return "SELECT t.id, t.identificador, t.nombre, t.email,
+        return "SELECT t.id, t.identificador, t.nombre, t.email, t.tutorias,
                        t.categoria_id, ca.codigo AS categoria_codigo, ca.nombre AS categoria_nombre,
                        t.departamento_id, dp.codigo AS departamento_codigo, dp.nombre AS departamento_nombre,
                        COALESCE(h.horas, 0) AS horas, COALESCE(h.asignaturas, 0) AS num_asignaturas, h.titulaciones,
@@ -70,6 +72,7 @@ class DocenteControlador extends ControladorCrud
                                     WHERE dc2.docente_id = t.id AND dc2.curso_academico = {$c} AND a2.titulacion_id = ?)"],
             'centro_id'       => ['modo' => 'cond', 'sql' => "EXISTS (SELECT 1 FROM docencia dc3 JOIN asignatura a3 ON a3.id = dc3.asignatura_id
                                     JOIN titulacion t3 ON t3.id = a3.titulacion_id WHERE dc3.docente_id = t.id AND dc3.curso_academico = {$c} AND t3.centro_id = ?)"],
+            'tutorias'        => ['modo' => 'sql', 'opciones' => ['si' => 't.tutorias = 1', 'no' => 't.tutorias = 0']],
             'con_pod'         => ['modo' => 'sql', 'opciones' => ['si' => 'h.horas IS NOT NULL', 'no' => 'h.horas IS NULL']],
             'q'               => ['modo' => 'q', 'exprs' => ['t.identificador', 't.nombre', 't.email']],
         ];
@@ -99,6 +102,9 @@ class DocenteControlador extends ControladorCrud
         if ($datos['email'] !== null) {
             $datos['email'] = strtolower($datos['email']);
         }
+        if ($datos['tutorias'] === null) {
+            $datos['tutorias'] = $actual !== null && isset($actual['tutorias']) ? (int)$actual['tutorias'] : 1;
+        }
         return $datos;
     }
 
@@ -106,6 +112,7 @@ class DocenteControlador extends ControladorCrud
     {
         $f['horas'] = round((float)$f['horas'], 2);
         $f['num_asignaturas'] = (int)$f['num_asignaturas'];
+        $f['tutorias'] = (int)$f['tutorias'];
         $f['titulaciones'] = $f['titulaciones'] ? explode(',', $f['titulaciones']) : [];
         return $f;
     }

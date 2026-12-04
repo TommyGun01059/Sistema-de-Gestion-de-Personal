@@ -84,7 +84,8 @@
         nombre: { tipo: 'texto', etiqueta: 'Nombre', requerido: true, max: 150 },
         email: { tipo: 'texto', etiqueta: 'Correo', max: 150, patron: /^[^@\s]+@[^@\s]+\.[^@\s]+$/, mensajePatron: 'El correo no tiene un formato válido.' },
         categoria_id: { tipo: 'fk', etiqueta: 'Categoría', requerido: true },
-        departamento_id: { tipo: 'fk', etiqueta: 'Departamento', requerido: true }
+        departamento_id: { tipo: 'fk', etiqueta: 'Departamento', requerido: true },
+        tutorias: { tipo: 'entero', etiqueta: 'Tutorías', min: 0, max: 1 }   // E4: los invitados sin tutorías no reciben despacho
       },
       docencia: {
         docente_id: { tipo: 'fk', etiqueta: 'Docente', requerido: true },

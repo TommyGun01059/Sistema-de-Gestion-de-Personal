@@ -1,5 +1,6 @@
 {
  "descripcion": "Inventario de demostración de PODSpace. Datos ficticios y anonimizados (RNF-05, PR8).",
+ "sin_tutorias": ["D0002", "D0060", "D0090", "D0095"],
  "centros": [
   {
    "codigo": "ESEI",

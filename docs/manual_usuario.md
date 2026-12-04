@@ -1,10 +1,11 @@
-# PODSpace · Manual de usuario (E1 + E2 + E3)
+# PODSpace · Manual de usuario (E1 + E2 + E3 + E4)
 
 Destinatario: **responsable de espacios** del centro. La aplicación mantiene:
 
 - **E1:** el inventario físico (centros, edificios, plantas y despachos) y la ocupación de cada despacho puesto a puesto.
 - **E2:** el **POD**, que se carga desde un CSV, y el **censo docente** que sale de él: profesorado, categorías, departamentos, titulaciones, asignaturas y horas lectivas.
 - **E3:** la **mayoría docente** (titulación y centro en los que cada docente imparte más horas), la **población docente por centro** y el **informe de ocupación actual** de los despachos.
+- **E4:** la **asignación de despachos** según la política de reparto (por titulación o por departamento), con escenarios que se pueden comparar, recuperar y conservar.
 
 ## 1. Acceso
 
@@ -153,9 +154,11 @@ Desde aquí se va al censo o al informe.
   - **curso** (por defecto, el último con POD);
   - departamento, categoría y titulación;
   - **POD**: *Con POD* o *Sin POD*, para los docentes del censo sin horas en el curso;
+  - **Tutorías** (E4): *Con tutorías* o *Sin tutorías*;
   - búsqueda por nombre, identificador o correo.
 - **Ordenar** por cualquier columna, por ejemplo por horas.
 - **Nuevo docente**, **editar** y **borrar**. Un docente con horas en el POD no se puede borrar: quite antes su docencia.
+- **Tutorías** (E4): en el formulario del docente. Por defecto, «Sí». Un **invitado** (categoría *Profesor/a Visitante*) **sin tutorías** no recibe despacho en la asignación. En la lista y en la ficha aparece la marca «sin tutorías».
 
 ### Ficha del docente
 
@@ -244,13 +247,76 @@ Pulse uno para ver la lista.
 - **Exportar CSV** descarga el detalle de puestos con los filtros activos (separador `;`, abre en Excel).
 - **Vincular ocupantes** une con el censo los puestos cuyo ocupante coincide con el nombre o el identificador de un único docente. Ignora tildes y mayúsculas, y no cambia los vínculos que ya existen.
 
-## 10. En el móvil
+## 10. Asignación de despachos (E4)
+
+![Asignación de despachos](img/18-asignacion.png)
+
+*Asignación* propone un despacho para cada profesor según la política elegida. El flujo es **elegir la política → calcular → revisar**. Cada cálculo se guarda como **escenario**. Es una propuesta: **no cambia la ocupación real** de los puestos.
+
+### Elegir la política
+
+- **Por titulación:** cada docente va al **centro de su mayoría docente** y se agrupa con su titulación.
+- **Por departamento:** cada docente va al **centro de su departamento** y se agrupa con su departamento.
+- **Departamentos que se reparten aparte** (solo por titulación): los marcados, por ejemplo **Matemáticas**, se reparten por departamento. Junto a cada uno se ve el centro al que irían.
+- **Mantener puestos:** si un docente ya está en un puesto del centro que le corresponde, se queda en él.
+- **Nombre del escenario** (opcional) y **Calcular asignación**.
+
+*Reglas del motor* resume las reglas en vigor:
+- el orden de prioridad: Catedráticos > Titulares > resto del profesorado > Investigadores; a igual nivel, más horas primero;
+- la exclusión de invitados sin tutorías;
+- qué puestos se reparten;
+- que nunca se supera la capacidad.
+
+El detalle está en [asignacion_despachos.md](asignacion_despachos.md).
+
+### Revisar el resultado
+
+- **Indicadores:**
+  - asignados y docentes que mantienen su puesto;
+  - docentes que cambian de puesto o reciben uno nuevo;
+  - docentes **sin plaza** (no quedan puestos libres en su centro) y **excluidos**;
+  - **desajuste con la mayoría docente** antes → después: cuántos docentes con POD quedan fuera del centro de su mayoría o sin despacho.
+
+  Pulse un indicador para ver esos docentes.
+- **Por centro:**
+  - demanda (docentes que le corresponden) y puestos que se reparten;
+  - asignados, sin plaza y libres;
+  - **balance**: puestos − demanda; negativo = faltan puestos;
+  - puestos **fijos**: reservados u ocupados por personas a las que no afecta el reparto.
+- **Por prioridad:** el resultado de cada nivel.
+- **Por profesor** (en el orden en que se reparten):
+  - prioridad y horas;
+  - centro y grupo;
+  - puesto actual → puesto propuesto;
+  - resultado: *Asignado*, *Sin plaza* o *Excluido*, con el cambio y el motivo.
+
+  Filtros por centro, resultado, cambio, prioridad, departamento y búsqueda.
+- **Por despacho:** cada despacho con sus puestos. Asignado, fijo (*no se reparte*) y libre se distinguen por icono y texto. Cuando cambia el ocupante se indica quién está ahora.
+
+![Resultado por despacho](img/19-asignacion-despachos.png)
+
+### Cambiar de política y volver al anterior
+
+- Cambie la política y vuelva a **Calcular**: el nuevo escenario aparece sin recargar la página.
+- **Volver al anterior** recupera el escenario que estaba viendo antes, exactamente igual, y pone el formulario con su política.
+- Si los datos han cambiado desde que se calculó (POD, censo, puestos o reglas), el escenario lo indica con «desactualizado». Se sigue viendo tal como se calculó.
+
+### Escenarios
+
+- La lista **Escenarios** guarda los cálculos, los más recientes primero. Pulse uno para verlo.
+- **Conservar** (chincheta): se guardan los últimos 20 escenarios sin conservar y los más antiguos se borran solos. Los conservados se guardan siempre.
+- **Más:**
+  - *Renombrar y notas*, por ejemplo para indicar para qué reunión es;
+  - *Exportar CSV (por profesor)*: separador `;`, se abre en Excel;
+  - *Borrar escenario*.
+
+## 11. En el móvil
 
 ![Vista móvil](img/07-movil.png)
 
 El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filtros en el botón **Filtros** y las tablas se desplazan en horizontal. El asistente de carga también funciona en el móvil.
 
-## 11. Mensajes de error frecuentes
+## 12. Mensajes de error frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -262,4 +328,6 @@ El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filt
 | «Faltan columnas obligatorias…» (carga del POD) | Asigne la columna a mano en el paso 1 o revise la cabecera del CSV |
 | «El fichero ocupa … y el máximo es …» | Divida el POD o pida al administrador que suba `pod.max_bytes` |
 | «El valor de «Docente del censo» no existe» | El docente se borró mientras editaba: vuelva a abrir el puesto |
+| «No existe el departamento…» al calcular | Un departamento marcado «aparte» se ha borrado: recargue la página |
+| Muchos docentes «sin plaza» | Faltan puestos en su centro: mire el balance por centro. Pruebe la otra política o revise los puestos reservados |
 | «Esta carga ya está aplicada» | La carga ya se hizo: si quiere repetirla, vuelva a subir el fichero |

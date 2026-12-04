@@ -108,6 +108,31 @@ return [
         'categorias_investigador' => ['INV'],
     ],
 
+    // Asignación de despachos por políticas (E4). Ver docs/asignacion_despachos.md
+    'asignacion' => [
+        // Niveles de prioridad, de más a menos. Las categorías no listadas van detrás de todas.
+        // Dentro de un nivel: más horas en el POD primero; después, identificador.
+        'prioridad' => [
+            ['nombre' => 'Catedráticos', 'categorias' => ['CU', 'CEU']],
+            ['nombre' => 'Titulares', 'categorias' => ['TU', 'TEU']],
+            ['nombre' => 'Resto del profesorado', 'categorias' => ['PCD', 'PAD', 'PI', 'PAS', 'VIS']],
+            ['nombre' => 'Investigadores', 'categorias' => ['INV']],
+        ],
+        // Categorías de invitados: si no tienen tutorías (ficha del docente) no reciben despacho
+        'categorias_invitado' => ['VIS'],
+        // Política por defecto: 'titulacion' (centro de la mayoría docente) o 'departamento'
+        'politica' => 'titulacion',
+        // Departamentos (código) que, con la política por titulación, se reparten por departamento
+        'departamentos_aparte' => [],
+        // Centro de cada departamento (código de departamento => código de centro).
+        // Los que no estén se calculan: el centro al que están adscritos más docentes del departamento.
+        'centro_departamento' => [],
+        // Mantener a cada docente en su puesto actual si ya está en el centro que le corresponde
+        'mantener_puestos' => true,
+        // Escenarios sin conservar que se guardan (los más antiguos se borran)
+        'max_escenarios' => 20,
+    ],
+
     // true solo en desarrollo: añade el detalle técnico a los errores 500
     'depuracion' => false,
 ];

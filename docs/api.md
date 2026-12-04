@@ -1,4 +1,4 @@
-# PODSpace · Referencia de la API (E1 + E2 + E3)
+# PODSpace · Referencia de la API (E1 + E2 + E3 + E4)
 
 ## Convenciones
 
@@ -236,6 +236,56 @@ Un filtro no válido → `422 VALIDACION`.
 
 Los totales de `RESUMEN` cuadran siempre con `PUESTOS`, `DESPACHOS` y `DESAJUSTES` para los mismos filtros.
 
+## E4 · Asignación de despachos y escenarios
+
+Las reglas del motor (alcance, prioridad, políticas, puestos que se reparten, elección del puesto) están en [asignacion_despachos.md](asignacion_despachos.md). Un escenario es una propuesta: ninguna acción de la E4 cambia la ocupación real de los puestos.
+
+### `asignacion` (RF-06)
+
+| Acción | Devuelve |
+|---|---|
+| `REGLAS` | `prioridad[]` (`nivel`, `nombre`, `categorias`), `categorias_invitado`, `categorias_investigador`, `politicas[]`, `politica_defecto`, `departamentos_aparte_defecto`, `mantener_defecto`, `max_escenarios`, `estados`, `cambios` y `departamentos[]` (`id`, `codigo`, `nombre`, `docentes`, `centro_id`, `centro_codigo`, `centro_fijado`) para el curso |
+| `CALCULAR` (POST) | Ejecuta el motor y guarda el escenario (`201`). Parámetros: `politica` (`titulacion` o `departamento`), `departamentos_aparte` (ids o códigos, en lista o separados por comas; solo con `titulacion`), `mantener` (`si`/`no`), `nombre` (opcional, máx. 120), `curso_academico`. Devuelve la cabecera del escenario |
+
+### `escenario` (RF-07)
+
+**Cabecera de un escenario:** `id`, `nombre`, `notas`, `curso_academico`, `politica`, `parametros`, `conservado`, `creado`, `usuario`, `desactualizado` (los datos han cambiado desde el cálculo) y `resumen`.
+
+El `resumen` incluye:
+- `totales`: `alcance`, `asignados`, `sin_plaza`, `excluidos`, `mantienen`, `cambian`, `nuevos`, `pierden`, `puestos_bolsa`, `puestos_fijos`, `puestos_libres`, `puestos_fuera`, `desajuste_actual`, `desajuste_escenario` y `sin_centro`;
+- `por_centro[]`: `demanda`, `asignados`, `sin_plaza`, `puestos_bolsa`, `puestos_libres`, `puestos_fijos` y `balance`;
+- `por_nivel[]`.
+
+| Acción | Devuelve |
+|---|---|
+| `SEARCH` / `SEARCH_BY` | Historial, los más recientes primero. Filtros: `curso_academico`, `politica`, `conservado` (`si`/`no`) y `q` (nombre). Orden: `reciente`, `nombre`, `asignados` |
+| `SHOWCURRENT` (`id`) | Cabecera, `centros_departamento` usados y `reglas` en vigor |
+| `DOCENTES` (`id`) | Resultado por docente, en orden de reparto. Ver la lista de campos y filtros debajo |
+| `DESPACHOS` (`id`) | Resultado por despacho. Ver la lista de campos y filtros debajo |
+| `EDIT` (POST) | `nombre`, `notas`, `conservado` (`si`/`no`). Un escenario conservado no se borra automáticamente |
+| `DELETE` (POST) | Borra el escenario |
+
+**`DOCENTES`**
+- **Campos de cada docente:**
+  - `orden`, `nivel` y `nivel_nombre`;
+  - datos del docente y `horas`;
+  - `centro_mayoria_*`, `reparto` (`titulacion`/`departamento`), `grupo` y `zona_centro_*`;
+  - `estado` (`asignado`, `sin_plaza`, `excluido`), `cambio` (`mantiene`, `cambia`, `nuevo`, `pierde`, `sin_cambio`) y `motivo`;
+  - `actual` y `propuesto` (puesto, despacho, edificio y centro);
+  - `desajuste_actual` y `desajuste_escenario`.
+- **Filtros:** `estado`, `cambio`, `centro_id` (zona), `departamento_id`, `nivel` y `q`.
+- **Orden:** `orden`, `nombre`, `estado`, `centro`.
+
+**`DESPACHOS`**
+- **Campos de cada despacho:** ubicación, `capacidad`, `asignados`, `fijos`, `libres` y `fuera`.
+- **Campos de cada puesto** (`puestos[]`):
+  - `numero` y `tipo`: `asignado`; `fijo` (no se reparte); `libre`; o `fuera` (por encima de la capacidad);
+  - `ocupante`, `docente_id`, `cambio`, `estado_actual` y `ocupante_actual`.
+- **Filtros:** `centro_id`, `edificio_id`, `con_libres=si` y `q`.
+- **Orden:** `ubicacion`, `libres`, `asignados`.
+
+`docente` admite el campo **`tutorias`** (`1`/`0`; por defecto `1`) y el filtro `tutorias=si|no`. Los invitados sin tutorías no reciben despacho.
+
 ## Ejemplos con curl
 
 ```bash
@@ -262,6 +312,13 @@ curl -s -X POST "$API?controlador=importacion&action=APLICAR" -H "Authorization:
 curl -s "$API?controlador=ocupacion&action=RESUMEN&centro_id=1" -H "Authorization: Bearer $TOKEN"
 curl -s "$API?controlador=mayoria&action=SEARCH_BY&empate=si" -H "Authorization: Bearer $TOKEN"
 curl -s -X POST "$API?controlador=ocupacion&action=VINCULAR" -H "Authorization: Bearer $TOKEN"
+```
+
+```bash
+# E4: escenario por titulación con Matemáticas aparte, y su resultado por docente sin plaza
+curl -s -X POST "$API?controlador=asignacion&action=CALCULAR" -H "Authorization: Bearer $TOKEN" \
+     -H 'Content-Type: application/json' -d '{"politica":"titulacion","departamentos_aparte":["MATEMATICAS"]}'
+curl -s "$API?controlador=escenario&action=DOCENTES&id=1&estado=sin_plaza" -H "Authorization: Bearer $TOKEN"
 ```
 
 ## CORS

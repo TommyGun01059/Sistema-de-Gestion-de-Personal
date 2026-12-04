@@ -8,7 +8,8 @@
  *
  * --forzar VACÍA el inventario y el censo (no los usuarios) antes de cargar.
  *
- * Al final vincula los ocupantes de los puestos con el censo (E3).
+ * Al final marca los invitados sin tutorías de la demo (E4) y vincula los
+ * ocupantes de los puestos con el censo (E3).
  *
  * Uso: php bin/cargar_demo.php [--forzar] [--sin-pod]
  */
@@ -106,6 +107,19 @@ try {
     cli_fallo('No se ha podido cargar el POD de demostración: ' . $e->getMessage());
 }
 cli_info("POD de demostración cargado ({$r['curso_academico']}): {$r['docentes']} docentes, {$r['filas_cargadas']} filas, {$r['horas_totales']} horas.");
+}
+
+// ------------------------------------------------------------------ E4: invitados sin tutorías
+// El POD no trae las tutorías: en la demo se marcan los invitados de datos_demo.json → sin_tutorias.
+$demo = json_decode(file_get_contents(PODSPACE_RAIZ . '/datos/datos_demo.json'), true);
+if (!empty($demo['sin_tutorias'])) {
+    $st = $bd->prepare('UPDATE docente SET tutorias = 0 WHERE identificador = ?');
+    $n = 0;
+    foreach ($demo['sin_tutorias'] as $ident) {
+        $st->execute([$ident]);
+        $n += $st->rowCount();
+    }
+    cli_info("Docentes sin tutorías (demo): {$n}.");
 }
 
 // ------------------------------------------------------------------ E3: vínculo de los ocupantes con el censo

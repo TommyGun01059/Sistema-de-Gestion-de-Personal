@@ -1,4 +1,4 @@
-# PODSpace · Manual de instalación (E1 + E2 + E3)
+# PODSpace · Manual de instalación (E1 + E2 + E3 + E4)
 
 ## 1. Requisitos
 
@@ -20,8 +20,8 @@ No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incl
 ## 2. Instalación
 
 ```bash
-unzip podspace-e3-3.0.0.zip
-cd podspace-e3-3.0.0
+unzip podspace-e4-4.0.0.zip
+cd podspace-e4-4.0.0
 sudo ./instalar.sh --demo
 ```
 
@@ -94,6 +94,20 @@ sudo ./instalar.sh            # mismas carpetas que la E2
 - Las claves nuevas (`mayoria`, `ocupacion`) toman sus valores de `config.ejemplo.php`.
 - También se puede actualizar directamente de la E1 a la E3: se aplican la 002 y la 003 seguidas.
 
+**De la E3 a la E4** (probado sobre una instalación real de la E3 con Apache, con datos añadidos a mano):
+
+```bash
+unzip podspace-e4-4.0.0.zip && cd podspace-e4-4.0.0
+sudo ./instalar.sh            # mismas carpetas que la E3
+```
+
+- Se aplica la migración `004_e4_asignacion.sql`. Solo **añade**:
+  - la columna `docente.tutorias`, que vale 1 por defecto: nadie queda excluido hasta que se indique;
+  - la tabla `escenario`.
+- El inventario, la ocupación, el censo, el POD y los usuarios quedan igual: se comprobaron recuentos y sumas de control antes y después, y el informe de ocupación sale idéntico.
+- La clave nueva `asignacion` toma sus valores de `config.ejemplo.php`.
+- Después de actualizar, marque en la ficha de cada **invitado sin tutorías** «Tutorías: No». Si no, recibirá despacho.
+
 Se recomienda una copia de seguridad previa:
 
 ```bash
@@ -126,6 +140,13 @@ Solo se editan estos dos ficheros (RNF-03).
 | `mayoria.desempate_titulacion` (E3) | Orden de las reglas de desempate de la titulación: `centro_despacho`, `centro_mayoritario`, `mas_asignaturas` (`codigo` siempre cierra). Ver [mayoria_docente.md](mayoria_docente.md) |
 | `mayoria.desempate_centro` (E3) | Orden de las reglas de desempate del centro: `centro_despacho`, `centro_titulacion` (`codigo` siempre cierra) |
 | `ocupacion.categorias_investigador` (E3) | Códigos de categoría que cuentan como personal investigador en el informe de ocupación (`['INV']`) |
+| `asignacion.prioridad` (E4) | Niveles de prioridad de la asignación, de más a menos: `nombre` y `categorias`. Las categorías no listadas van al final. Ver [asignacion_despachos.md](asignacion_despachos.md) |
+| `asignacion.categorias_invitado` (E4) | Categorías de invitados: sin tutorías no reciben despacho (`['VIS']`) |
+| `asignacion.politica` (E4) | Política propuesta por defecto: `titulacion` o `departamento` |
+| `asignacion.departamentos_aparte` (E4) | Códigos de departamento que, por titulación, se reparten por departamento (p. ej. `['MATEMATICAS']`) |
+| `asignacion.centro_departamento` (E4) | Centro de cada departamento (código ⇒ código de centro). Si falta, se calcula con la mayoría docente |
+| `asignacion.mantener_puestos` (E4) | Mantener a cada docente en su puesto si ya está en su centro (`true`) |
+| `asignacion.max_escenarios` (E4) | Escenarios sin conservar que se guardan (20) |
 | `depuracion` | `true` muestra el detalle técnico de los errores. **Debe ser `false` en producción** |
 
 **`web/config.js`**

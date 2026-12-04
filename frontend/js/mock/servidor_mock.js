@@ -12,8 +12,8 @@
   var esNode = typeof module !== 'undefined' && module.exports;
   var dep = esNode
     ? { validacion: require('../validacion.js'), paginacion: require('../paginacion.js'), datos: require('./datos_demo.js'),
-        pod: require('../pod.js'), podDemo: require('./pod_demo.js'), mayoria: require('../mayoria.js') }
-    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO, mayoria: raiz.PS.mayoria };
+        pod: require('../pod.js'), podDemo: require('./pod_demo.js'), mayoria: require('../mayoria.js'), asignacion: require('../asignacion.js') }
+    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO, mayoria: raiz.PS.mayoria, asignacion: raiz.PS.asignacion };
   var modulo = fabrica(dep, raiz);
   if (esNode) { module.exports = modulo; }
   raiz.PS = raiz.PS || {};
@@ -21,7 +21,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (dep, raiz) {
   'use strict';
 
-  var CLAVE_ALMACEN = 'podspace-demo-v3';   // v3: E3 (vínculo puesto–docente)
+  var CLAVE_ALMACEN = 'podspace-demo-v4';   // v4: E4 (tutorías y escenarios)
   var USUARIO_DEMO = { id: 1, login: 'demo', nombre: 'Responsable de espacios (demo)', rol: 'responsable_espacios' };
   var CLAVE_DEMO = 'demo1234';
   var CATALOGOS = {
@@ -62,7 +62,7 @@
   function semilla() {
     var s = {
       centro: [], edificio: [], planta: [], despacho: [], puesto: [], tokens: [], seq: {},
-      departamento: [], categoria: [], titulacion: [], asignatura: [], docente: [], docencia: [], importacion: []
+      departamento: [], categoria: [], titulacion: [], asignatura: [], docente: [], docencia: [], importacion: [], escenario: []
     };
     function nuevo(tabla, fila) {
       s.seq[tabla] = (s.seq[tabla] || 0) + 1;
@@ -94,6 +94,10 @@
     bd = s;
     try {
       aplicarPod(analizarPod(textoABytes(dep.podDemo), null, {}), {}, null, 'sustituir');
+      // E4: invitados sin tutorías de la demo (como bin/cargar_demo.php)
+      (dep.datos.sin_tutorias || []).forEach(function (ident) {
+        s.docente.forEach(function (d) { if (d.identificador === ident) { d.tutorias = 0; } });
+      });
       vincularOcupantes();   // E3: como bin/cargar_demo.php
     } finally { bd = anterior; }
     return s;
@@ -386,6 +390,7 @@
   VISTAS.docente = function (x) {
     var f = copia(x); var ca = porId('categoria', x.categoria_id); var dp = porId('departamento', x.departamento_id);
     f.categoria_codigo = ca.codigo; f.categoria_nombre = ca.nombre; f.departamento_codigo = dp.codigo; f.departamento_nombre = dp.nombre;
+    f.tutorias = x.tutorias === undefined ? 1 : x.tutorias;
     var h = horasDocente(x.id, cursoConsulta);
     f.horas = h.horas; f.num_asignaturas = h.asignaturas; f.titulaciones = h.titulaciones; f.curso_academico = cursoConsulta;
     f._con_pod = h.filas > 0;
@@ -437,7 +442,7 @@
     filtros: { titulacion_id: 'igual', centro_id: 'igual', q: ['codigo', 'nombre'] }, ordenes: { codigo: ['codigo'], nombre: ['nombre'], titulacion: ['titulacion_codigo'] }
   };
   ENTIDADES.docente = {
-    entidad: 'el docente', campos: ['identificador', 'nombre', 'email', 'categoria_id', 'departamento_id'],
+    entidad: 'el docente', campos: ['identificador', 'nombre', 'email', 'categoria_id', 'departamento_id', 'tutorias'],
     fks: { categoria_id: 'categoria', departamento_id: 'departamento' },
     unicos: [{ campos: ['identificador'], campo: 'identificador', mensaje: 'Ya existe un docente con ese identificador.' }],
     dependientes: [{ tabla: 'docencia', campo: 'docente_id', etiqueta: 'asignación(es) docente en el POD' }],
@@ -446,6 +451,7 @@
       titulacion_id: function (f, v) { return docenteEnTitulacion(f, v, 'titulacion'); },
       centro_id: function (f, v) { return docenteEnTitulacion(f, v, 'centro'); },
       con_pod: { si: function (f) { return f._con_pod; }, no: function (f) { return !f._con_pod; } },
+      tutorias: { si: function (f) { return f.tutorias === 1; }, no: function (f) { return f.tutorias === 0; } },
       q: ['identificador', 'nombre', 'email']
     },
     ordenes: { nombre: ['nombre'], identificador: ['identificador'], categoria: ['categoria_codigo'], departamento: ['departamento_nombre'], horas: ['horas'] }
@@ -664,7 +670,7 @@
       var cat = ids.categoria[n(d.categoria)], dp = ids.departamento[n(d.departamento)];
       var e = bd.docente.filter(function (x) { return x.identificador === ident; })[0];
       if (!e) {
-        docId[ident] = insertar('docente', { identificador: ident, nombre: d.nombre, email: d.email, categoria_id: cat, departamento_id: dp });
+        docId[ident] = insertar('docente', { identificador: ident, nombre: d.nombre, email: d.email, categoria_id: cat, departamento_id: dp, tutorias: 1 });
         res.docentes_nuevos++;
         return;
       }
@@ -1262,6 +1268,222 @@
     }
   }
 
+  // ================================================================ E4: asignación de despachos y escenarios
+  // Mismo motor que backend (js/asignacion.js ≡ nucleo/Asignacion.php) y mismos escenarios (Escenarios.php).
+  var ASIGNACION_CFG = {
+    asignacion: {
+      prioridad: dep.asignacion.PRIORIDAD_DEFECTO, categorias_invitado: ['VIS'], politica: 'titulacion', departamentos_aparte: [],
+      centro_departamento: {}, mantener_puestos: true, max_escenarios: 20
+    },
+    ocupacion: OCUPACION_CFG
+  };
+  function reglasAsig() { return dep.asignacion.reglas(ASIGNACION_CFG); }
+
+  function entradaAsig(curso) {
+    var rg = reglasAsig();
+    var may = mayoriaDelCurso(curso);
+    var centros = {}, centrosInfo = {};
+    bd.centro.slice().sort(function (a, b) { return strcmp(a.codigo, b.codigo); }).forEach(function (c) {
+      centros[c.id] = c.codigo; centrosInfo[c.id] = { id: c.id, codigo: c.codigo, nombre: c.nombre };
+    });
+    var puestos = [], actuales = {};
+    bd.puesto.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (pu) {
+      var d = porId('despacho', pu.despacho_id); var pl = porId('planta', d.planta_id); var e = porId('edificio', pl.edificio_id);
+      var did = pu.docente_id || null;
+      puestos.push({ id: pu.id, despacho_id: d.id, despacho_codigo: d.codigo, capacidad: d.capacidad, centro_id: e.centro_id, edificio_id: e.id,
+        edificio_codigo: e.codigo, planta_numero: pl.numero, numero: pu.numero, estado: pu.estado, docente_id: did,
+        ocupante: pu.ocupante === undefined ? null : pu.ocupante });
+      if (did !== null && pu.estado !== 'libre') { (actuales[did] = actuales[did] || []).push(pu.id); }
+    });
+    var docentes = [];
+    bd.docente.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (x) {
+      var m = may[x.id] || null; var ca = categoriaDe(x);
+      if (m === null && rg.categorias_investigador.indexOf(String(ca.codigo).toUpperCase()) === -1) { return; }
+      var dp = porId('departamento', x.departamento_id);
+      docentes.push({ id: x.id, identificador: x.identificador, nombre: x.nombre, categoria: ca.codigo, departamento_id: x.departamento_id,
+        departamento_codigo: dp.codigo, departamento_nombre: dp.nombre, horas: m ? m.horas : 0, centro_mayoria_id: m ? m.centro_id : null,
+        titulacion_codigo: m ? m.titulacion_codigo : null, tutorias: x.tutorias === undefined ? true : !!x.tutorias, puestos_actuales: actuales[x.id] || [] });
+    });
+    return { docentes: docentes, puestos: puestos, centros: centros, centros_info: centrosInfo };
+  }
+  function huellaAsig(e, rg) {
+    var l = { d: e.docentes.map(function (d) { return [d.id, d.categoria, d.departamento_id, Math.round(d.horas * 100), d.centro_mayoria_id, d.titulacion_codigo, d.tutorias, d.puestos_actuales]; }),
+      p: e.puestos.map(function (p) { return [p.id, p.despacho_id, p.capacidad, p.centro_id, p.numero, p.estado, p.docente_id]; }), c: e.centros, r: rg };
+    var s = JSON.stringify(l), h1 = 5381, h2 = 52711;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 33) ^ c; h1 |= 0; h2 |= 0; }
+    return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16) + s.length.toString(16);
+  }
+  function parametrosAsig(p) {
+    var rg = reglasAsig();
+    var politica = String(p.politica === undefined ? rg.politica_defecto : p.politica);
+    if (!dep.asignacion.POLITICAS[politica]) { err(422, 'VALIDACION', 'Política no válida.', { politica: 'Use titulacion o departamento.' }); }
+    var aparte = Object.prototype.hasOwnProperty.call(p, 'departamentos_aparte') ? p.departamentos_aparte : rg.departamentos_aparte;
+    if (typeof aparte === 'string') { aparte = aparte.trim() === '' ? [] : aparte.split(','); }
+    var codigos = {};
+    (aparte || []).forEach(function (x) {
+      x = String(x).trim();
+      if (x === '') { return; }
+      var d = null;
+      bd.departamento.forEach(function (dp) { if (String(dp.id) === x || dp.codigo.toUpperCase() === x.toUpperCase()) { d = d || dp; } });
+      if (!d) { err(422, 'VALIDACION', 'Departamento no válido.', { departamentos_aparte: 'No existe el departamento «' + x + '».' }); }
+      codigos[d.codigo.toUpperCase()] = d.codigo;
+    });
+    var lista = Object.keys(codigos).sort(strcmp).map(function (k) { return codigos[k]; });
+    var mantener = rg.mantener;
+    if (Object.prototype.hasOwnProperty.call(p, 'mantener')) {
+      mantener = typeof p.mantener === 'boolean' ? p.mantener : ['no', '0', 'false', ''].indexOf(String(p.mantener).trim().toLowerCase()) === -1;
+    }
+    return { politica: politica, departamentos_aparte: politica === 'departamento' ? [] : lista, mantener: mantener };
+  }
+  function ahoraSql() {
+    var d = new Date(); function z(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());
+  }
+  function cabeceraEsc(f, huellaActual) {
+    return { id: f.id, nombre: f.nombre, notas: f.notas, curso_academico: f.curso_academico, politica: f.politica, parametros: copia(f.parametros),
+      conservado: !!f.conservado, creado: f.creado, usuario: USUARIO_DEMO.nombre, desactualizado: huellaActual !== null && huellaActual !== f.huella,
+      resumen: copia(f.resumen) };
+  }
+  function podarEsc() {
+    var max = reglasAsig().max_escenarios;
+    var noCons = bd.escenario.filter(function (e) { return !e.conservado; }).sort(function (a, b) { return b.id - a.id; });
+    var sobran = noCons.slice(max).map(function (e) { return e.id; });
+    bd.escenario = bd.escenario.filter(function (e) { return sobran.indexOf(e.id) === -1; });
+  }
+  function buscarEsc(id) {
+    var f = null; bd.escenario.forEach(function (e) { if (e.id === id) { f = e; } });
+    if (!f) { err(404, 'NO_ENCONTRADO', 'El escenario con id ' + id + ' no existe.'); }
+    return f;
+  }
+  function reglasPublicasAsig(r) {
+    return {
+      prioridad: r.niveles.map(function (n, i) { return { nivel: i, nombre: n.nombre, categorias: n.categorias.slice() }; }),
+      categorias_invitado: r.categorias_invitado.slice(), categorias_investigador: r.categorias_investigador.slice(),
+      politicas: Object.keys(dep.asignacion.POLITICAS).map(function (k) { return { politica: k, descripcion: dep.asignacion.POLITICAS[k] }; }),
+      politica_defecto: r.politica_defecto, departamentos_aparte_defecto: r.departamentos_aparte.slice(), mantener_defecto: r.mantener,
+      max_escenarios: r.max_escenarios, estados: copia(dep.asignacion.ESTADOS), cambios: copia(dep.asignacion.CAMBIOS)
+    };
+  }
+  function asignacion(accion, p) {
+    var rg = reglasAsig();
+    var curso = cursoDe(p);
+    if (accion === 'REGLAS') {
+      var e = entradaAsig(curso);
+      var cd = dep.asignacion.centrosDepartamento(e.docentes, e.centros, rg);
+      var deps = bd.departamento.slice().sort(function (a, b) { return strcmp(dep.pod.normalizar(a.nombre), dep.pod.normalizar(b.nombre)) || a.id - b.id; }).map(function (d) {
+        var c = cd[d.id] === undefined ? null : cd[d.id];
+        return { id: d.id, codigo: d.codigo, nombre: d.nombre, docentes: donde('docente', function (x) { return x.departamento_id === d.id; }).length,
+          centro_id: c, centro_codigo: c === null ? null : e.centros[c], centro_fijado: rg.centro_departamento[d.codigo.toUpperCase()] !== undefined };
+      });
+      var r = reglasPublicasAsig(rg); r.curso_academico = curso; r.departamentos = deps;
+      return ok(r, 200, 'REGLAS_OK');
+    }
+    // CALCULAR
+    var param = parametrosAsig(p);
+    var nombre = p.nombre === undefined || p.nombre === null ? null : String(p.nombre).trim();
+    if (nombre !== null && nombre.length > 120) { err(422, 'VALIDACION', 'Nombre demasiado largo.', { nombre: 'Como máximo 120 caracteres.' }); }
+    var en = entradaAsig(curso);
+    var res = dep.asignacion.calcular(en, param, rg);
+    var foto = dep.asignacion.fotografia(en, res, param, rg);
+    var huella = huellaAsig(en, rg);
+    if (!nombre) { nombre = dep.asignacion.nombrePorDefecto(param); }
+    bd.seq.escenario = (bd.seq.escenario || 0) + 1;
+    var f = { id: bd.seq.escenario, nombre: nombre.slice(0, 120), notas: null, curso_academico: curso, politica: param.politica, parametros: param,
+      huella: huella, resumen: foto.resumen, resultado: { docentes: foto.docentes, despachos: foto.despachos, centros_departamento: foto.centros_departamento },
+      conservado: false, usuario_id: USUARIO_DEMO.id, creado: ahoraSql() };
+    bd.escenario.push(f);
+    podarEsc();
+    guardar();
+    return ok(cabeceraEsc(f, huella), 201, 'CALCULAR_OK');
+  }
+  function escenario(accion, p) {
+    var huellas = {};
+    function huellaCurso(c) { if (huellas[c] === undefined) { huellas[c] = huellaAsig(entradaAsig(c), reglasAsig()); } return huellas[c]; }
+    function idEsc() {
+      if (!/^\d+$/.test(String(p.id === undefined ? '' : p.id)) || parseInt(p.id, 10) < 1) { err(422, 'VALIDACION', 'Identificador no válido.', { id: 'Debe ser un entero positivo.' }); }
+      return parseInt(p.id, 10);
+    }
+    function entero(k) {
+      if (p[k] === undefined || p[k] === null || p[k] === '') { return null; }
+      if (!/^\d+$/.test(String(p[k]))) { var e = {}; e[k] = 'Debe ser un identificador numérico.'; err(422, 'VALIDACION', 'Filtro no válido.', e); }
+      return parseInt(p[k], 10);
+    }
+    if (accion === 'SEARCH' || accion === 'SEARCH_BY') {
+      var q = accion === 'SEARCH' ? {} : p;
+      var pag = {}; ['pagina', 'tam_pagina', 'orden', 'dir'].forEach(function (k) { if (p[k] !== undefined) { pag[k] = p[k]; } });
+      var curso = q.curso_academico ? cursoDe(q) : null;
+      if (q.politica && !dep.asignacion.POLITICAS[q.politica]) { err(422, 'VALIDACION', 'Filtro no válido.', { politica: 'Use titulacion o departamento.' }); }
+      var txt = String(q.q || '').trim().toLowerCase();
+      var lista = bd.escenario.slice().sort(function (a, b) { return b.id - a.id; }).filter(function (e) {
+        return (curso === null || e.curso_academico === curso) && (!q.politica || e.politica === q.politica) &&
+          (!q.conservado || (q.conservado === 'si') === !!e.conservado) && (txt === '' || e.nombre.toLowerCase().indexOf(txt) !== -1);
+      }).map(function (e) { return cabeceraEsc(e, huellaCurso(e.curso_academico)); });
+      return paginarLista(lista, accion === 'SEARCH' ? pag : p, {
+        reciente: function (x) { return -x.id; }, nombre: function (x) { return x.nombre; }, asignados: function (x) { return x.resumen.totales.asignados; }
+      }, accion + '_OK');
+    }
+    var f = buscarEsc(idEsc());
+    if (accion === 'SHOWCURRENT') {
+      var c = cabeceraEsc(f, huellaCurso(f.curso_academico));
+      c.centros_departamento = copia(f.resultado.centros_departamento);
+      c.reglas = reglasPublicasAsig(reglasAsig());
+      return ok(c, 200, 'SHOWCURRENT_OK');
+    }
+    if (accion === 'DOCENTES') {
+      var estado = String(p.estado || ''), cambio = String(p.cambio || '');
+      if (estado !== '' && !dep.asignacion.ESTADOS[estado]) { err(422, 'VALIDACION', 'Filtro no válido.', { estado: 'Use ' + Object.keys(dep.asignacion.ESTADOS).join(', ') + '.' }); }
+      if (cambio !== '' && !dep.asignacion.CAMBIOS[cambio]) { err(422, 'VALIDACION', 'Filtro no válido.', { cambio: 'Use ' + Object.keys(dep.asignacion.CAMBIOS).join(', ') + '.' }); }
+      var centro = entero('centro_id'), depto = entero('departamento_id'), nivel = entero('nivel');
+      var qq = String(p.q || '').trim() === '' ? '' : dep.pod.normalizar(p.q);
+      var ld = copia(f.resultado.docentes).filter(function (d) {
+        return (estado === '' || d.estado === estado) && (cambio === '' || d.cambio === cambio) && (centro === null || d.zona_centro_id === centro) &&
+          (depto === null || d.departamento_id === depto) && (nivel === null || d.nivel === nivel) &&
+          (qq === '' || dep.pod.normalizar(d.nombre + ' ' + d.identificador + ' ' + d.departamento_nombre).indexOf(qq) !== -1);
+      });
+      var est = Object.keys(dep.asignacion.ESTADOS);
+      return paginarLista(ld, p, {
+        orden: function (d) { return d.orden; }, nombre: function (d) { return d.nombre; },
+        estado: function (d) { return est.indexOf(d.estado); }, centro: function (d) { return String(d.zona_centro_codigo === null ? '' : d.zona_centro_codigo); }
+      }, 'DOCENTES_OK');
+    }
+    if (accion === 'DESPACHOS') {
+      var ce = entero('centro_id'), ed = entero('edificio_id'), libres = p.con_libres === 'si';
+      var q2 = String(p.q || '').trim() === '' ? '' : dep.pod.normalizar(p.q);
+      var lp = copia(f.resultado.despachos).filter(function (d) {
+        if ((ce !== null && d.centro_id !== ce) || (ed !== null && d.edificio_id !== ed) || (libres && !d.libres)) { return false; }
+        if (q2 === '') { return true; }
+        var t = d.codigo + ' ' + d.edificio_codigo;
+        d.puestos.forEach(function (pu) { t += ' ' + (pu.ocupante === null ? '' : pu.ocupante); });
+        return dep.pod.normalizar(t).indexOf(q2) !== -1;
+      });
+      lp.forEach(function (d, i) { d._orden = i; });
+      return sinOrden(paginarLista(lp, p, {
+        ubicacion: function (d) { return d._orden; }, libres: function (d) { return d.libres; }, asignados: function (d) { return d.asignados; }
+      }, 'DESPACHOS_OK'));
+    }
+    if (accion === 'EDIT') {
+      var errores = {};
+      if (Object.prototype.hasOwnProperty.call(p, 'nombre')) {
+        var n = String(p.nombre === null ? '' : p.nombre).trim();
+        if (n === '' || n.length > 120) { errores.nombre = 'Obligatorio, como máximo 120 caracteres.'; }
+      }
+      if (Object.prototype.hasOwnProperty.call(p, 'notas') && String(p.notas === null ? '' : p.notas).trim().length > 500) { errores.notas = 'Como máximo 500 caracteres.'; }
+      if (Object.keys(errores).length) { err(422, 'VALIDACION', 'Datos no válidos.', errores); }
+      if (Object.prototype.hasOwnProperty.call(p, 'nombre')) { f.nombre = String(p.nombre).trim(); }
+      if (Object.prototype.hasOwnProperty.call(p, 'notas')) { var nt = String(p.notas === null ? '' : p.notas).trim(); f.notas = nt === '' ? null : nt; }
+      if (Object.prototype.hasOwnProperty.call(p, 'conservado')) {
+        f.conservado = typeof p.conservado === 'boolean' ? p.conservado : ['si', '1', 'true'].indexOf(String(p.conservado)) !== -1;
+      }
+      podarEsc();
+      guardar();
+      return ok(cabeceraEsc(buscarEsc(f.id), huellaCurso(f.curso_academico)), 200, 'EDIT_OK');
+    }
+    // DELETE
+    bd.escenario = bd.escenario.filter(function (e) { return e.id !== f.id; });
+    guardar();
+    return ok({ id: f.id }, 200, 'DELETE_OK');
+  }
+
   // ------------------------------------------------------------ CRUD genérico
   function validarDatos(nombre, entrada, actual) {
     var def = ENTIDADES[nombre];
@@ -1273,6 +1495,9 @@
     }
     var datos = r.limpios;
     if (nombre === 'docencia' && datos.grupo === null) { datos.grupo = ''; }
+    if (nombre === 'docente' && (datos.tutorias === null || datos.tutorias === undefined)) {
+      datos.tutorias = actual && actual.tutorias !== undefined ? actual.tutorias : 1;   // como DocenteControlador (E4)
+    }
     var errores = {};
     Object.keys(def.fks || {}).forEach(function (campo) {
       if (datos[campo] !== null && !porId(def.fks[campo], datos[campo])) {
@@ -1423,7 +1648,8 @@
     despacho: ACCIONES_CRUD.concat(['OCUPACION']), puesto: ACCIONES_CRUD,
     censo: ['RESUMEN', 'CURSOS'], importacion: ['PLANTILLA', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'SEARCH', 'SEARCH_BY', 'SHOWCURRENT'],
     docente: ACCIONES_CRUD, docencia: ACCIONES_CRUD, departamento: ACCIONES_CRUD, categoria: ACCIONES_CRUD, titulacion: ACCIONES_CRUD, asignatura: ACCIONES_CRUD,
-    mayoria: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'CENTROS', 'REGLAS'], ocupacion: ['RESUMEN', 'DESPACHOS', 'PUESTOS', 'DESAJUSTES', 'VINCULAR']
+    mayoria: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'CENTROS', 'REGLAS'], ocupacion: ['RESUMEN', 'DESPACHOS', 'PUESTOS', 'DESAJUSTES', 'VINCULAR'],
+    asignacion: ['REGLAS', 'CALCULAR'], escenario: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'DOCENTES', 'DESPACHOS', 'EDIT', 'DELETE']
   };
 
   function usuarioDelToken(token) {
@@ -1497,13 +1723,15 @@
         if (accion === 'LOGOUT') { bd.tokens = bd.tokens.filter(function (x) { return x !== token; }); guardar(); return ok(null, 200, 'LOGOUT_OK'); }
         return ok(usuario, 200, 'ME_OK');
       }
-      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E3', version: '3.0.0', esquema: 3, demo: true }, 200, 'PING_OK'); }
+      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E4', version: '4.0.0', esquema: 4, demo: true }, 200, 'PING_OK'); }
       if (controlador === 'censo') {
         return accion === 'RESUMEN' ? resumenCenso(params) : ok({ cursos: cursos(), curso_defecto: cursoPorDefecto() }, 200, 'CURSOS_OK');
       }
       if (controlador === 'importacion') { return importacion(accion, params); }
       if (controlador === 'mayoria') { return mayoria(accion, params); }
       if (controlador === 'ocupacion') { return ocupacion(accion, params); }
+      if (controlador === 'asignacion') { return asignacion(accion, params); }
+      if (controlador === 'escenario') { return escenario(accion, params); }
       if (controlador === 'docente') {
         cursoConsulta = cursoDe(params);
         if (accion === 'SHOWCURRENT') { return docenteDetalle(params); }

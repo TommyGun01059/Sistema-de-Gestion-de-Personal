@@ -8,6 +8,7 @@
  * Controladores E1: auth, sistema, inventario, centro, edificio, planta, despacho, puesto
  * Controladores E2: censo, importacion, docente, docencia, departamento, categoria, titulacion, asignatura
  * Controladores E3: mayoria, ocupacion
+ * Controladores E4: asignacion, escenario
  * Acciones CRUD: ADD, EDIT, DELETE, SEARCH, SEARCH_BY, SHOWCURRENT
  */
 require __DIR__ . '/nucleo/arranque.php';
@@ -33,9 +34,11 @@ const CONTROLADORES = [
     // E3: mayoría docente e informe de ocupación
     'mayoria'      => 'MayoriaControlador',
     'ocupacion'    => 'OcupacionControlador',
+    'asignacion'   => 'AsignacionControlador',
+    'escenario'    => 'EscenarioControlador',
 ];
 const ACCIONES_PUBLICAS = ['auth/LOGIN', 'sistema/PING'];
-const ACCIONES_SOLO_POST = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'VINCULAR'];
+const ACCIONES_SOLO_POST = ['ADD', 'EDIT', 'DELETE', 'LOGIN', 'LOGOUT', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'VINCULAR', 'CALCULAR'];
 
 $config = [];
 try {

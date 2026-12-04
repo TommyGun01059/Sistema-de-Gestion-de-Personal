@@ -29,7 +29,9 @@
     { patron: /^\/asignaturas$/, vista: 'asignaturas', menu: 'catalogos' },
     // E3: mayoría docente y ocupación
     { patron: /^\/ocupacion$/, vista: 'ocupacion', menu: 'informes' },
-    { patron: /^\/mayoria$/, vista: 'mayoria', menu: 'informes' }
+    { patron: /^\/mayoria$/, vista: 'mayoria', menu: 'informes' },
+    // E4: asignación de despachos por políticas
+    { patron: /^\/asignacion$/, vista: 'asignacion', menu: 'asignacion' }
   ];
 
   function analizarHash() {
@@ -84,10 +86,15 @@
     }
     document.title = vista.titulo + ' · PODSpace';
     pintarMenu(ruta);
+    // Cada vista pinta en un contenedor nuevo: si una vista anterior termina de
+    // cargar después de cambiar de página, escribe en un nodo ya retirado y no
+    // pisa la vista actual.
     cont.innerHTML = '';
+    var lienzo = document.createElement('div');
+    cont.appendChild(lienzo);
     cont.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    vista.render(cont, ruta);
+    vista.render(lienzo, ruta);
   }
 
   PS.app = { recargarVista: mostrar };
