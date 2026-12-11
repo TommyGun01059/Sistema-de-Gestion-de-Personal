@@ -8,9 +8,14 @@
  * Controladores E1: auth, sistema, inventario, centro, edificio, planta, despacho, puesto
  * Controladores E2: censo, importacion, docente, docencia, departamento, categoria, titulacion, asignatura
  * Controladores E3: mayoria, ocupacion
- * Controladores E4: asignacion, escenario
+ * Controladores E4: asignacion, escenario (E5: tablas, comparador y exportación en escenario)
  * Acciones CRUD: ADD, EDIT, DELETE, SEARCH, SEARCH_BY, SHOWCURRENT
  */
+// Los avisos de PHP van al log, nunca a la respuesta: un aviso impreso rompería
+// el JSON (pasa con PHP sin php.ini, p. ej. el servidor integrado en Windows).
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 require __DIR__ . '/nucleo/arranque.php';
 
 const CONTROLADORES = [
@@ -74,7 +79,11 @@ try {
     $clase = CONTROLADORES[$peticion->controlador];
     $controlador = new $clase($bd, $config, $usuario, $auth, $peticion);
     $resultado = $controlador->ejecutar($peticion->accion, $peticion->params);
-    Respuesta::enviar($resultado['estado'], $resultado['cuerpo']);
+    if (isset($resultado['archivo'])) {
+        Respuesta::archivo($resultado['archivo']);
+    } else {
+        Respuesta::enviar($resultado['estado'], $resultado['cuerpo']);
+    }
 } catch (ErrorApi $e) {
     Respuesta::enviar($e->estado, $e->cuerpo());
 } catch (PDOException $e) {

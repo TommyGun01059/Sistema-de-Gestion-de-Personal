@@ -11,12 +11,22 @@
  *                       con_libres=si, q)
  *   EDIT                (POST) nombre, notas, conservado (si|no)
  *   DELETE              (POST) borra el escenario
+ *
+ * E5 (tablas resumen, comparador y exportación):
+ *   TABLAS              despachos necesarios frente a disponibles por centro y
+ *                       resumen por edificio (id)
+ *   COMPARAR            ids (2–4, separados por comas): indicadores con diferencias
+ *                       respecto al primero, tabla por centro y recuento de docentes
+ *   COMPARAR_DOCENTES   ids; resultado de cada docente en cada escenario, paginado.
+ *                       Filtros: solo_distintos (si por defecto|no), q; orden: orden, nombre
+ *   EXPORTAR            formato (csv|pdf) e id (un escenario) o ids (una comparación).
+ *                       Devuelve el fichero, no JSON
  */
 class EscenarioControlador extends Controlador
 {
     public function acciones(): array
     {
-        return ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'DOCENTES', 'DESPACHOS', 'EDIT', 'DELETE'];
+        return ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'DOCENTES', 'DESPACHOS', 'EDIT', 'DELETE', 'TABLAS', 'COMPARAR', 'COMPARAR_DOCENTES', 'EXPORTAR'];
     }
 
     private function servicio(): Escenarios
@@ -232,5 +242,96 @@ class EscenarioControlador extends Controlador
         $f = $es->buscar($this->id($p));
         $this->bd->prepare('DELETE FROM escenario WHERE id = ?')->execute([(int)$f['id']]);
         return $this->ok(['id' => (int)$f['id']], 200, 'DELETE_OK');
+    }
+
+    // ================================================================ E5: tablas, comparador y exportación
+
+    /** Cabecera + resultado de un escenario guardado. */
+    private function cargar(Escenarios $es, int $id): array
+    {
+        $f = $es->buscar($id);
+        return ['cabecera' => Escenarios::cabecera($f, $this->huella($es, $f['curso_academico'])),
+                'resultado' => json_decode($f['resultado'], true)];
+    }
+
+    /** ids: «3,5» o [3, 5]. Entre 2 y 4 distintos. */
+    private function ids(array $p): array
+    {
+        $v = $p['ids'] ?? '';
+        $lista = is_array($v) ? $v : preg_split('/\s*,\s*/', trim((string)$v), -1, PREG_SPLIT_NO_EMPTY);
+        $ids = [];
+        foreach ($lista as $x) {
+            if (!preg_match('/^\d+$/', trim((string)$x)) || (int)$x < 1) {
+                throw new ErrorApi(422, 'VALIDACION', 'Identificadores no válidos.', ['ids' => 'Use identificadores numéricos separados por comas.']);
+            }
+            if (!in_array((int)$x, $ids, true)) {
+                $ids[] = (int)$x;
+            }
+        }
+        if (count($ids) < Comparador::MIN_ESCENARIOS || count($ids) > Comparador::MAX_ESCENARIOS) {
+            throw new ErrorApi(422, 'VALIDACION', 'Elija entre ' . Comparador::MIN_ESCENARIOS . ' y ' . Comparador::MAX_ESCENARIOS . ' escenarios distintos.',
+                ['ids' => 'Entre ' . Comparador::MIN_ESCENARIOS . ' y ' . Comparador::MAX_ESCENARIOS . ' escenarios distintos.']);
+        }
+        return $ids;
+    }
+
+    private function cargarVarios(array $p): array
+    {
+        $es = $this->servicio();
+        return array_map(function ($id) use ($es) {
+            return $this->cargar($es, $id);
+        }, $this->ids($p));
+    }
+
+    protected function accionTablas(array $p): array
+    {
+        $e = $this->cargar($this->servicio(), $this->id($p));
+        $t = Comparador::tablas($e['cabecera']['resumen'], $e['resultado']['despachos']);
+        return $this->ok(['escenario' => ['id' => $e['cabecera']['id'], 'nombre' => $e['cabecera']['nombre']]] + $t, 200, 'TABLAS_OK');
+    }
+
+    protected function accionComparar(array $p): array
+    {
+        return $this->ok(Comparador::comparar($this->cargarVarios($p)), 200, 'COMPARAR_OK');
+    }
+
+    protected function accionCompararDocentes(array $p): array
+    {
+        $docs = Comparador::docentes($this->cargarVarios($p));
+        $solo = ($p['solo_distintos'] ?? 'si') !== 'no';
+        $q = trim((string)($p['q'] ?? '')) === '' ? '' : Texto::normalizar($p['q']);
+        $lista = array_values(array_filter($docs, function ($d) use ($solo, $q) {
+            return (!$solo || $d['distinto'])
+                && ($q === '' || strpos(Texto::normalizar($d['nombre'] . ' ' . $d['identificador'] . ' ' . $d['departamento_nombre']), $q) !== false);
+        }));
+        return $this->paginarLista($lista, $p, [
+            'orden' => function ($d) { return $d['orden']; },
+            'nombre' => function ($d) { return $d['nombre']; },
+        ], 'COMPARAR_DOCENTES_OK');
+    }
+
+    protected function accionExportar(array $p): array
+    {
+        $formato = (string)($p['formato'] ?? 'csv');
+        if (!isset(Exportador::FORMATOS[$formato])) {
+            throw new ErrorApi(422, 'VALIDACION', 'Formato no válido.', ['formato' => 'Use csv o pdf.']);
+        }
+        if (($p['ids'] ?? '') !== '' && ($p['ids'] ?? null) !== null) {
+            $escs = $this->cargarVarios($p);
+            $cmp = Comparador::comparar($escs);
+            $titulo = 'Comparación de escenarios';
+            $datos = Exportador::datosComparacion($cmp);
+            $secciones = Exportador::seccionesComparacion($cmp, Comparador::docentes($escs));
+            $nombre = 'comparacion_' . implode('-', array_column($cmp['escenarios'], 'id'));
+        } else {
+            $e = $this->cargar($this->servicio(), $this->id($p));
+            $c = $e['cabecera'];
+            $titulo = 'Escenario de asignación';
+            $datos = Exportador::datosEscenario($c);
+            $secciones = Exportador::seccionesEscenario($c, Comparador::tablas($c['resumen'], $e['resultado']['despachos']), $e['resultado']['docentes']);
+            $nombre = 'escenario_' . $c['id'];
+        }
+        $contenido = $formato === 'pdf' ? Exportador::pdf($titulo, $datos, $secciones) : Exportador::csv($titulo, $datos, $secciones);
+        return ['estado' => 200, 'archivo' => ['nombre' => $nombre . '.' . $formato, 'tipo' => Exportador::FORMATOS[$formato], 'contenido' => $contenido]];
     }
 }

@@ -191,6 +191,28 @@ button.kpi { text-align: left; width: 100%; }
 .puesto-esc:last-child { border-bottom: 0; }
 .reglas-asignacion summary { cursor: pointer; color: var(--ps-primario); }
 
+/* E5: comparador y tablas resumen */
+.letra-esc { display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: .35rem;
+  font-weight: 700; font-size: .8rem; color: #fff; line-height: 1; flex-shrink: 0; }
+.letra-0 { background: #1f4e79; }
+.letra-1 { background: #7a3e9d; }
+.letra-2 { background: #0f7b6c; }
+.letra-3 { background: #a3480f; }
+.lista-comparar { max-height: 60vh; overflow-y: auto; }
+.item-comparar { cursor: pointer; }
+.item-comparar.seleccionado { background: #eef4fa; }
+.min-w-0 { min-width: 0; }
+.dif { display: inline-flex; align-items: center; gap: .15rem; font-weight: 600; white-space: nowrap; }
+.dif-mejor { color: #146c43; }
+.dif-peor { color: #b02a37; }
+.dif-neutra { color: #495057; }
+.dif-igual { color: #6c757d; font-weight: 400; }
+.dif-texto { font-weight: 400; font-size: .8em; }
+.celda-centro { white-space: nowrap; }
+.celda-distinta { background: #fff8e1; }
+.marca-distinta { display: inline-flex; align-items: center; gap: .2rem; font-size: .75rem; color: #7a5a00; }
+.tabla-necesarios td, .tabla-necesarios th { white-space: nowrap; }
+
 /* Estados de vista */
 .estado-vista { text-align: center; color: #5b6573; padding: 3rem 1rem; }
 

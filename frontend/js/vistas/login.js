@@ -23,7 +23,13 @@
         '<div class="mb-4"><label class="form-label" for="clave">Contraseña</label>' +
         '<input class="form-control" type="password" id="clave" name="clave" autocomplete="current-password" required></div>' +
         '<button class="btn btn-primary w-100" type="submit"><span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Entrar</button></form>' +
-        '</div></div><p class="small text-body-secondary text-center mt-3">JAST Software · Entrega 1</p></div>';
+        '</div></div><p class="small text-body-secondary text-center mt-3">JAST Software<span data-version></span></p></div>';
+
+      // La versión sale de la API (sistema/PING): así el pie no se queda desfasado de una entrega a otra
+      PS.api.llamar('sistema', 'PING').then(function (r) {
+        var v = cont.querySelector('[data-version]');
+        if (v && r.datos && r.datos.version) { v.textContent = ' · PODSpace ' + r.datos.version; }
+      }, function () { /* sin API: solo «JAST Software» */ });
 
       var form = cont.querySelector('form');
       var error = cont.querySelector('[data-error]');

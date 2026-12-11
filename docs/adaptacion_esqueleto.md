@@ -55,12 +55,19 @@ El modelo de `sql/migraciones/001_e1_inventario.sql` se diseñó para la E1. Hay
 - **Tutorías:** el plan excluye a los «invitados sin tutorías». El POD no trae ese dato, así que va en la ficha del docente (`docente.tutorias`). Si el cliente lo tiene en otro sistema, se puede añadir como columna opcional del POD.
 - **Prioridad:** el plan da «Catedráticos > Titulares > Investigadores». El resto del profesorado va entre titulares e investigadores. Es una propuesta que hay que validar; se cambia en `config.php` → `asignacion.prioridad`.
 - **Centro de cada departamento:** se calcula con la mayoría docente. Si el cliente tiene una adscripción oficial, se fija en `asignacion.centro_departamento`.
-- **Escenarios:** son propuestas y no mueven a nadie. Aplicar un escenario a la ocupación real queda fuera de la E4; la E5 compara escenarios y los exporta.
+- **Escenarios:** son propuestas y no mueven a nadie. Aplicar un escenario a la ocupación real queda fuera del alcance del plan; la E5 los compara y los exporta.
 - El motor existe dos veces, en PHP (`nucleo/Asignacion.php`) y en JS (`js/asignacion.js`, solo para el modo demo). Cualquier cambio de reglas va en los dos, y `AsignacionTest.php` y `asignacion.test.js` deben seguir en verde.
+
+## 4 quater. Tablas resumen, comparador y exportación (E5)
+
+- **Despachos necesarios:** el plan no define el cálculo. Se toma el mínimo de despachos del centro que dan puesto a toda su demanda, empezando por los que más puestos tienen para repartir. Si el cliente lo entiende de otra forma (por ejemplo, contar despachos completos o por tipología), se cambia en `Comparador::despachosNecesarios` y en `js/comparador.js`, y las pruebas `ComparadorTest.php` y `comparador.test.js` lo comprueban.
+- **«Mejor» y «peor»** en el comparador salen del sentido de cada indicador (`Comparador::INDICADORES`). Los que no son buenos ni malos por sí mismos (despachos necesarios, puestos libres, puestos nuevos) no llevan valoración.
+- **PDF:** FPDF 1.9, incluida en `backend/lib/fpdf` (licencia libre, sin Composer). Usa las fuentes estándar en Windows-1252: los textos en español salen bien; los caracteres fuera de ese juego se sustituyen.
+- El comparador y el CSV existen dos veces, en PHP y en JS (modo demo). Cualquier cambio va en los dos.
 
 ## 5. Frontend y prototipo
 
-- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Asignación (E4) · Informes (E3: Ocupación de despachos, Mayoría docente) · Catálogos.
+- Las pantallas siguen la navegación del prototipo: Inicio · Centros · Edificios · Despachos · Docentes · Carga del POD · Asignación (E4) · Comparar (E5) · Informes (E3: Ocupación de despachos, Mayoría docente) · Catálogos.
 - **Revisar** contra los mockups aprobados: textos, orden de columnas y colores (definidos como variables en `css/app.css`).
 - El **modo demo** (`MODO_DEMO: true`) sirve para enseñar el prototipo funcionando sin servidor; el servidor simulado (`js/mock/servidor_mock.js`) reproduce las reglas de la API y sus códigos de error.
 

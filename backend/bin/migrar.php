@@ -9,12 +9,16 @@
 require __DIR__ . '/comun.php';
 
 $bd = cli_bd();
-$bd->exec('CREATE TABLE IF NOT EXISTS version_esquema (
+// Solo se crea si falta: así funciona también con un usuario sin permiso CREATE
+// cuando el esquema ya está al día.
+if (!$bd->query("SHOW TABLES LIKE 'version_esquema'")->fetchColumn()) {
+    $bd->exec('CREATE TABLE version_esquema (
     version   INT UNSIGNED NOT NULL,
     nombre    VARCHAR(120) NOT NULL,
     aplicada  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (version)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+}
 
 $aplicadas = array_map('intval', $bd->query('SELECT version FROM version_esquema')->fetchAll(PDO::FETCH_COLUMN));
 $ficheros = glob(PODSPACE_RAIZ . '/sql/migraciones/*.sql');

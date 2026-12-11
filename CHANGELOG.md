@@ -1,5 +1,50 @@
 # Cambios
 
+## 5.0.0 · E5 — Tablas resumen, comparador de escenarios y cierre (11/12/2026)
+
+### Nuevo
+
+**Tablas resumen de despachos (RF-08)**
+- Para cada escenario, **despachos necesarios frente a disponibles por centro**:
+  - puestos: demanda, disponibles para el reparto, balance y déficit;
+  - despachos: **necesarios** (los mínimos del centro que dan puesto a toda su demanda, empezando por los que más puestos tienen para repartir), disponibles, ocupados y vacíos;
+  - ocupación de los puestos que se reparten, y fila de total.
+- **Resumen por edificio:** despachos, ocupados, vacíos, puestos, asignados, libres, fijos y ocupación.
+- En *Asignación*, pestaña nueva **Necesarios / disponibles** junto a «Por profesor» y «Por despacho».
+
+**Comparador de escenarios (RF-08)**
+- Página nueva **Comparar** (menú y botón *Comparar* en cada escenario): se eligen de 2 a 4 escenarios del historial; el primero (A) es la base.
+- **Indicadores lado a lado** con la diferencia respecto a A: flecha, número y «mejor»/«peor» según el indicador (no solo color).
+- **Necesarios frente a disponibles por centro** en cada escenario.
+- **Docentes con resultado distinto** entre escenarios, con su resultado y puesto en cada uno; búsqueda, «mostrar también los que no cambian» y paginación (se cargan al abrir la comparación, no antes).
+- Avisos si se comparan escenarios de cursos distintos o desactualizados. La URL guarda la selección (`#/comparador?ids=…`).
+
+**Exportación en CSV y PDF (RF-08)**
+- De un escenario (*Más → Exportar informe*) y de una comparación (botones *CSV* y *PDF*).
+- CSV en UTF-8 con BOM y `;`, que Excel abre directamente; los textos que empiezan por `=`, `+`, `-` o `@` se neutralizan para que no se ejecuten como fórmulas.
+- PDF A4 apaisado con **FPDF 1.9** (licencia libre, incluida en `backend/lib/fpdf`; no hace falta Composer ni extensiones nuevas). Cabecera, pie con fecha y página, y tablas que se ajustan al ancho y repiten la cabecera en cada página.
+- En el modo demo el «PDF» es el mismo informe en HTML, que se abre para imprimir o guardar como PDF desde el navegador.
+
+**API**
+- `escenario`: acciones nuevas `TABLAS`, `COMPARAR`, `COMPARAR_DOCENTES` y `EXPORTAR` (devuelve el fichero con `Content-Disposition`; los errores siguen llegando en JSON). Ver [docs/api.md](docs/api.md).
+- **Sin migraciones:** todo se calcula a partir de lo que ya guarda cada escenario. El esquema sigue en la versión 4.
+
+**Pruebas**
+- **PHPUnit 22 nuevas:** 8 unitarias del comparador y la exportación, y 14 de la API sobre los datos demo (tablas que cuadran con el resultado, diferencias, docentes distintos, validaciones, CSV y PDF, que exportar no cambia datos y que hace falta sesión).
+- **Jest 15 nuevas:** mismos casos del comparador en JS, las acciones nuevas en modo demo y que la interfaz no muestra un número de entrega fijo.
+- Paridad PHP ↔ JS del comparador y del CSV, y API ↔ modo demo en 25 peticiones: mismas respuestas y mismo CSV byte a byte.
+
+### Cambios en lo que ya había
+
+- **Corregido:** la pantalla de acceso decía «Entrega 1». Ahora muestra la versión que informa la API (`JAST Software · PODSpace 5.0.0`), así que no vuelve a quedarse desfasada.
+- El CSV por profesor de la E4 se sustituye por el informe completo del escenario (incluye la misma lista por docente).
+- `bin/migrar.php` ya no intenta crear `version_esquema` si existe: con el esquema al día funciona con un usuario de BD sin permiso `CREATE`. Nuevo `bin/crear_bd.php` (crea la BD de `config.php` si no existe) y `bin/ver_bd.php` (muestra a qué bases y tablas llega el usuario configurado).
+- Versión 5.0.0, entrega E5, esquema 4.
+
+### Actualizar desde la E4
+
+`sudo ./instalar.sh` con las mismas carpetas que la E4. No hay migraciones: los datos, los usuarios, los escenarios guardados y `config.php` quedan como estaban, y los escenarios de la E4 se pueden comparar y exportar.
+
 ## 4.0.0 · E4 — Asignación de despachos por políticas (04/12/2026)
 
 ### Nuevo

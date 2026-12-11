@@ -1,4 +1,4 @@
-# PODSpace · Manual de instalación (E1 + E2 + E3 + E4)
+# PODSpace · Manual de instalación (E1 a E5)
 
 ## 1. Requisitos
 
@@ -15,7 +15,7 @@ sudo apt update
 sudo apt install apache2 mariadb-server php libapache2-mod-php php-mysql unzip
 ```
 
-No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incluido) ni cambiar `php.ini` o la configuración de Apache. Tampoco hace falta `php-mbstring`: la aplicación usa solo las extensiones que trae `php` en Debian (`pdo_mysql`, `json`, `iconv`). Los límites de PHP por defecto (`post_max_size` 8M, `memory_limit` 128M) bastan para cargar un POD de decenas de miles de filas. El instalador **no modifica el sistema**: solo copia ficheros en las carpetas que se le indiquen y crea la base de datos y su usuario.
+No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incluido) ni cambiar `php.ini` o la configuración de Apache. Tampoco hace falta `php-mbstring`: la aplicación usa solo las extensiones que trae `php` en Debian (`pdo_mysql`, `json`, `iconv`). Los PDF (E5) se generan con FPDF, que va incluida en el paquete (`api/lib/fpdf`) y no necesita extensiones nuevas. Los límites de PHP por defecto (`post_max_size` 8M, `memory_limit` 128M) bastan para cargar un POD de decenas de miles de filas. El instalador **no modifica el sistema**: solo copia ficheros en las carpetas que se le indiquen y crea la base de datos y su usuario.
 
 ## 2. Instalación
 
@@ -108,6 +108,18 @@ sudo ./instalar.sh            # mismas carpetas que la E3
 - La clave nueva `asignacion` toma sus valores de `config.ejemplo.php`.
 - Después de actualizar, marque en la ficha de cada **invitado sin tutorías** «Tutorías: No». Si no, recibirá despacho.
 
+**De la E4 a la E5** (probado sobre una instalación real de la E4 con Apache, con escenarios guardados):
+
+```bash
+unzip podspace-e5-5.0.0.zip && cd podspace-e5-5.0.0
+sudo ./instalar.sh            # mismas carpetas que la E4
+```
+
+- **No hay migraciones:** el esquema sigue en la versión 4. Las tablas resumen, el comparador y la exportación se calculan con lo que ya guarda cada escenario.
+- El inventario, la ocupación, el censo, el POD, los usuarios y los escenarios de la E4 quedan igual, y los escenarios antiguos se pueden comparar y exportar.
+- No hay claves nuevas en `config.php`.
+- Se añade la carpeta `api/lib/fpdf` (librería de PDF), protegida con `.htaccess` como el resto de carpetas internas.
+
 Se recomienda una copia de seguridad previa:
 
 ```bash
@@ -192,4 +204,5 @@ sudo mysql -e "DROP DATABASE podspace; DROP USER 'podspace'@'localhost';"
 | «No se puede contactar con la API» en el acceso | `API_URL` de `config.js` no apunta a la API. Compruebe que `http://<servidor>/<ruta-api>/index.php?controlador=sistema&action=PING` responde `PING_OK` |
 | `500 SIN_CONFIGURACION` | Falta `config/config.php`: ejecute el instalador |
 | `500 ERROR_BD` | Datos de conexión incorrectos en `config.php`, o MariaDB parada (`systemctl status mariadb`) |
+| La descarga de CSV o PDF da error o se abre en blanco | Compruebe que `api/lib/fpdf/` existe (se instala con la E5) y que `http://<servidor>/<ruta-api>/index.php?controlador=sistema&action=PING` responde `5.0.0`. Si hay un proxy delante, debe dejar pasar la cabecera `Content-Disposition` |
 | `401 TOKEN_AUSENTE` en todas las llamadas con Apache + PHP-FPM | Algunos montajes FPM no pasan la cabecera `Authorization`. La API ya la busca en `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION` y `getallheaders()`; con `mod_php` (lo estándar en Debian 11) funciona sin hacer nada |

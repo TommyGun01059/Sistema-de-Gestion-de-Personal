@@ -1,11 +1,12 @@
-# PODSpace · Manual de usuario (E1 + E2 + E3 + E4)
+# PODSpace · Manual de usuario (E1 a E5)
 
 Destinatario: **responsable de espacios** del centro. La aplicación mantiene:
 
 - **E1:** el inventario físico (centros, edificios, plantas y despachos) y la ocupación de cada despacho puesto a puesto.
 - **E2:** el **POD**, que se carga desde un CSV, y el **censo docente** que sale de él: profesorado, categorías, departamentos, titulaciones, asignaturas y horas lectivas.
 - **E3:** la **mayoría docente** (titulación y centro en los que cada docente imparte más horas), la **población docente por centro** y el **informe de ocupación actual** de los despachos.
-- **E4:** la **asignación de despachos** según la política de reparto (por titulación o por departamento), con escenarios que se pueden comparar, recuperar y conservar.
+- **E4:** la **asignación de despachos** según la política de reparto (por titulación o por departamento), con escenarios que se pueden recuperar y conservar.
+- **E5:** las **tablas de despachos necesarios frente a disponibles**, el **comparador de escenarios** y la **exportación en CSV y PDF**.
 
 ## 1. Acceso
 
@@ -307,16 +308,53 @@ El detalle está en [asignacion_despachos.md](asignacion_despachos.md).
 - **Conservar** (chincheta): se guardan los últimos 20 escenarios sin conservar y los más antiguos se borran solos. Los conservados se guardan siempre.
 - **Más:**
   - *Renombrar y notas*, por ejemplo para indicar para qué reunión es;
-  - *Exportar CSV (por profesor)*: separador `;`, se abre en Excel;
+  - *Exportar informe (CSV)* y *Exportar informe (PDF)*: despachos necesarios frente a disponibles, resumen por edificio y la asignación de cada docente (ver el apartado 11);
   - *Borrar escenario*.
+- **Comparar** abre el comparador con este escenario (y el anterior, si lo hay) ya marcados.
 
-## 11. En el móvil
+### Necesarios / disponibles (E5)
+
+![Despachos necesarios frente a disponibles](img/20-necesarios-disponibles.png)
+
+La tercera pestaña del escenario resume los despachos:
+- **Por centro:**
+  - *Puestos*: demanda, puestos disponibles para el reparto y **balance** (negativo = faltan puestos, en rojo y con el texto «faltan N puestos» para lectores de pantalla);
+  - *Despachos*: **necesarios** (los mínimos del centro que dan puesto a toda su demanda, empezando por los que más puestos tienen para repartir), disponibles, ocupados y vacíos;
+  - **ocupación** de los puestos que se reparten.
+
+  Si un centro tiene déficit, los despachos necesarios son todos los disponibles.
+- **Por edificio:** despachos, ocupados, vacíos, puestos, asignados, libres, fijos y ocupación.
+
+## 11. Comparar escenarios y exportar (E5)
+
+![Comparador de escenarios](img/21-comparador.png)
+
+*Comparar* (en el menú, o el botón **Comparar** de un escenario) pone de 2 a 4 escenarios lado a lado.
+
+1. **Marque los escenarios** en la lista de la izquierda. El orden en que los marca les da las letras **A, B, C, D**; **A es la base** y las diferencias se cuentan respecto a ella. Con 4 marcados no se pueden marcar más.
+2. Pulse **Comparar**. La dirección de la página guarda la selección: puede recargar o guardarla como favorito.
+
+Se ven:
+- **Indicadores** de cada escenario: con puesto, sin plaza, excluidos, mantienen, cambian, nuevos, pierden, fuera del centro de su mayoría, puestos libres, despachos necesarios, despachos ocupados y déficit de puestos. Debajo de cada valor de B, C y D, la **diferencia con A**: flecha, número y «mejor» o «peor» cuando el indicador tiene un sentido claro (más asignados es mejor; más docentes sin plaza es peor). «=» significa igual que A.
+- **Necesarios frente a disponibles por centro** en cada escenario: demanda / puestos y balance, y debajo «N de M despachos» y los docentes sin plaza.
+- **Docentes** cuyo resultado o puesto cambia de un escenario a otro, con su puesto actual y el resultado en cada escenario. Las celdas que difieren de A van resaltadas y con la marca «distinto de A». Puede buscar por nombre, identificador o departamento y marcar *Mostrar también los que no cambian*.
+
+![Docentes en el comparador](img/22-comparador-docentes.png)
+
+Si compara escenarios de cursos distintos, o alguno está desactualizado, aparece un aviso encima.
+
+**Exportar:** los botones **CSV** y **PDF** descargan la comparación (indicadores con sus diferencias, tabla por centro y docentes distintos). El informe de un solo escenario se exporta desde *Asignación → Más*.
+- El **CSV** usa `;` y se abre directamente en Excel.
+- El **PDF** es A4 apaisado, con la fecha y el número de página al pie.
+- En el **modo demo** el PDF se sustituye por el mismo informe, que se abre en una ventana nueva para imprimirlo o «Guardar como PDF». Si el navegador bloquea la ventana, se descarga como HTML.
+
+## 12. En el móvil
 
 ![Vista móvil](img/07-movil.png)
 
 El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filtros en el botón **Filtros** y las tablas se desplazan en horizontal. El asistente de carga también funciona en el móvil.
 
-## 12. Mensajes de error frecuentes
+## 13. Mensajes de error frecuentes
 
 | Mensaje | Qué hacer |
 |---|---|
@@ -328,6 +366,8 @@ El menú se recoge en el botón ☰ (en pantallas de menos de 1200 px), los filt
 | «Faltan columnas obligatorias…» (carga del POD) | Asigne la columna a mano en el paso 1 o revise la cabecera del CSV |
 | «El fichero ocupa … y el máximo es …» | Divida el POD o pida al administrador que suba `pod.max_bytes` |
 | «El valor de «Docente del censo» no existe» | El docente se borró mientras editaba: vuelva a abrir el puesto |
+| «Elija entre 2 y 4 escenarios distintos» (comparador) | Marque al menos dos escenarios y como máximo cuatro |
+| «El navegador ha bloqueado la ventana del informe» (modo demo) | Permita las ventanas emergentes de la página o abra el HTML descargado |
 | «No existe el departamento…» al calcular | Un departamento marcado «aparte» se ha borrado: recargue la página |
 | Muchos docentes «sin plaza» | Faltan puestos en su centro: mire el balance por centro. Pruebe la otra política o revise los puestos reservados |
 | «Esta carga ya está aplicada» | La carga ya se hizo: si quiere repetirla, vuelva a subir el fichero |

@@ -2,8 +2,8 @@
 /**
  * Arranque común: versión, autocarga de clases y lectura de la configuración.
  */
-define('PODSPACE_VERSION', '4.0.0');
-define('PODSPACE_ENTREGA', 'E4');
+define('PODSPACE_VERSION', '5.0.0');
+define('PODSPACE_ENTREGA', 'E5');
 define('PODSPACE_RAIZ', dirname(__DIR__));
 
 spl_autoload_register(function ($clase) {

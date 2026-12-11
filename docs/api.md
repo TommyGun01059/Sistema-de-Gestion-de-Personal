@@ -1,4 +1,4 @@
-# PODSpace · Referencia de la API (E1 + E2 + E3 + E4)
+# PODSpace · Referencia de la API (E1 a E5)
 
 ## Convenciones
 
@@ -6,7 +6,7 @@
 - **Lecturas** (`SEARCH`, `SEARCH_BY`, `SHOWCURRENT`, `OCUPACION`, `RESUMEN`, `CATALOGOS`, `CURSOS`, `PLANTILLA`, `ME`, `PING`) por `GET`, con los parámetros en la URL. También se aceptan por `POST`.
 - **Escrituras** (`ADD`, `EDIT`, `DELETE`, `LOGIN`, `LOGOUT`, `VALIDAR`, `APLICAR`, `DESCARTAR`) solo por `POST`, con cuerpo JSON (`Content-Type: application/json`). `importacion/VALIDAR` admite también `multipart/form-data`. Por `GET` → `405`.
 - **Autenticación:** cabecera `Authorization: Bearer <token>` en todo salvo `auth/LOGIN` y `sistema/PING`.
-- Respuestas siempre en JSON UTF-8.
+- Respuestas en JSON UTF-8, salvo `escenario/EXPORTAR`, que devuelve el fichero CSV o PDF (sus errores sí van en JSON).
 
 ### Respuesta correcta
 
@@ -286,6 +286,31 @@ El `resumen` incluye:
 
 `docente` admite el campo **`tutorias`** (`1`/`0`; por defecto `1`) y el filtro `tutorias=si|no`. Los invitados sin tutorías no reciben despacho.
 
+## E5 · Tablas resumen, comparador y exportación
+
+Todo se calcula a partir de lo que guarda cada escenario: no hay tablas nuevas y ninguna acción cambia datos.
+
+| Acción (`escenario`) | Parámetros | Devuelve |
+|---|---|---|
+| `TABLAS` | `id` | `escenario` (`id`, `nombre`), `por_centro[]`, `total`, `por_edificio[]` y `sin_centro`. Ver los campos debajo |
+| `COMPARAR` | `ids`: de 2 a 4 escenarios distintos, separados por comas (o en lista). El primero es la base | `escenarios[]` (cabecera reducida), `avisos[]` (cursos distintos, escenarios desactualizados), `indicadores[]`, `por_centro[]` y `docentes` (`total`, `distintos`, `iguales`) |
+| `COMPARAR_DOCENTES` | `ids`; `solo_distintos` (`si` por defecto, `no`), `q`; paginación; orden `orden` o `nombre` | Por docente: datos, `actual`, `distinto` y `valores[]` (uno por escenario, o `null` si no está): `estado`, `cambio`, `zona_centro_codigo`, `propuesto` |
+| `EXPORTAR` | `formato` (`csv` o `pdf`) y `id` (informe de un escenario) o `ids` (informe de una comparación) | **El fichero**, no JSON: `Content-Type` `text/csv; charset=utf-8` o `application/pdf` y `Content-Disposition: attachment; filename="escenario_7.csv"` (o `comparacion_7-8.pdf`). Los errores (`422`, `404`, `401`) sí llegan en JSON |
+
+**`TABLAS`**
+- `por_centro[]` y `total`: `demanda`, `asignados`, `sin_plaza`, `puestos_disponibles` (los que se reparten), `puestos_libres`, `puestos_fijos`, `balance`, `deficit_puestos` (`max(0, demanda − disponibles)`), `despachos_total`, `despachos_disponibles` (con algún puesto para repartir), `despachos_usados`, `despachos_vacios`, `despachos_necesarios`, `despachos_sobrantes` y `ocupacion` (% de los puestos que se reparten).
+- **Despachos necesarios:** el mínimo de despachos del centro que cubren su demanda, tomando primero los que más puestos tienen para repartir. Si no llegan, son todos los disponibles (y `deficit_puestos` > 0). El total suma los de cada centro.
+- `por_edificio[]`: `codigo`, `centro_codigo`, `despachos`, `despachos_usados`, `despachos_vacios`, `puestos_disponibles`, `asignados`, `puestos_libres`, `puestos_fijos` y `ocupacion`.
+
+**`COMPARAR`**
+- `indicadores[]`: `clave`, `nombre`, `sentido` (`1` más es mejor, `-1` menos es mejor, `0` neutro), `valores[]` y `diferencias[]` (respecto al primero; la del primero es `null`). Claves: `asignados`, `sin_plaza`, `excluidos`, `mantienen`, `cambian`, `nuevos`, `pierden`, `desajuste_escenario`, `puestos_libres`, `despachos_necesarios`, `despachos_usados` y `deficit_puestos`.
+- `por_centro[]`: `codigo`, `nombre` y `valores[]` por escenario (`demanda`, `puestos_disponibles`, `balance`, `asignados`, `sin_plaza`, `despachos_necesarios`, `despachos_disponibles`, `despachos_usados`); el último es el total.
+- Un docente es **distinto** si su resultado o su puesto propuesto no coinciden en todos los escenarios, o si falta en alguno.
+
+**Ficheros**
+- CSV: UTF-8 con BOM, separador `;`, decimales con coma, secciones separadas por una línea en blanco. Los textos que empiezan por `=`, `+`, `-` o `@` (salvo números con signo) llevan un apóstrofo delante para que la hoja de cálculo no los ejecute.
+- PDF: A4 apaisado, mismas secciones que el CSV.
+
 ## Ejemplos con curl
 
 ```bash
@@ -319,6 +344,13 @@ curl -s -X POST "$API?controlador=ocupacion&action=VINCULAR" -H "Authorization: 
 curl -s -X POST "$API?controlador=asignacion&action=CALCULAR" -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' -d '{"politica":"titulacion","departamentos_aparte":["MATEMATICAS"]}'
 curl -s "$API?controlador=escenario&action=DOCENTES&id=1&estado=sin_plaza" -H "Authorization: Bearer $TOKEN"
+```
+
+```bash
+# E5: tablas de un escenario, comparación de tres y exportación
+curl -s "$API?controlador=escenario&action=TABLAS&id=7" -H "Authorization: Bearer $TOKEN"
+curl -s "$API?controlador=escenario&action=COMPARAR&ids=7,8,9" -H "Authorization: Bearer $TOKEN"
+curl -s -OJ "$API?controlador=escenario&action=EXPORTAR&ids=7,8,9&formato=pdf" -H "Authorization: Bearer $TOKEN"   # → comparacion_7-8-9.pdf
 ```
 
 ## CORS

@@ -312,6 +312,11 @@
       t.puestos_fijos += d.fijos;
       t.puestos_libres += d.libres;
       t.puestos_fuera += d.fuera;
+      if (porCentro[d.centro_id] === undefined) {
+        // Edificio con un centro que no está en la tabla centro (datos de otra aplicación o incompletos)
+        porCentro[d.centro_id] = { centro_id: d.centro_id, codigo: '#' + d.centro_id, nombre: d.centro_id ? 'Centro no encontrado (id ' + d.centro_id + ')' : 'Sin centro',
+          demanda: 0, asignados: 0, sin_plaza: 0, puestos_bolsa: 0, puestos_libres: 0, puestos_fijos: 0 };
+      }
       porCentro[d.centro_id].puestos_bolsa += d.asignados + d.libres;
       porCentro[d.centro_id].puestos_libres += d.libres;
       porCentro[d.centro_id].puestos_fijos += d.fijos;

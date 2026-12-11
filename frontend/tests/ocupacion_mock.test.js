@@ -69,6 +69,6 @@ test('vínculo puesto–docente como en la API', () => {
   expect(r.cuerpo.datos.docente_id).toBeNull();
 });
 
-test('PING informa de la versión en curso (E4)', () => {
-  expect(mock.atender('sistema', 'PING', {}, null).cuerpo.datos).toMatchObject({ entrega: 'E4', version: '4.0.0', esquema: 4 });
+test('PING informa de la versión en curso (E5)', () => {
+  expect(mock.atender('sistema', 'PING', {}, null).cuerpo.datos).toMatchObject({ entrega: 'E5', version: '5.0.0', esquema: 4 });
 });

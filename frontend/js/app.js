@@ -31,7 +31,9 @@
     { patron: /^\/ocupacion$/, vista: 'ocupacion', menu: 'informes' },
     { patron: /^\/mayoria$/, vista: 'mayoria', menu: 'informes' },
     // E4: asignación de despachos por políticas
-    { patron: /^\/asignacion$/, vista: 'asignacion', menu: 'asignacion' }
+    { patron: /^\/asignacion$/, vista: 'asignacion', menu: 'asignacion' },
+    // E5: tablas resumen y comparador de escenarios
+    { patron: /^\/comparador$/, vista: 'comparador', menu: 'comparador' }
   ];
 
   function analizarHash() {

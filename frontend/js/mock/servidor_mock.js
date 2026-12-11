@@ -12,8 +12,10 @@
   var esNode = typeof module !== 'undefined' && module.exports;
   var dep = esNode
     ? { validacion: require('../validacion.js'), paginacion: require('../paginacion.js'), datos: require('./datos_demo.js'),
-        pod: require('../pod.js'), podDemo: require('./pod_demo.js'), mayoria: require('../mayoria.js'), asignacion: require('../asignacion.js') }
-    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO, mayoria: raiz.PS.mayoria, asignacion: raiz.PS.asignacion };
+        pod: require('../pod.js'), podDemo: require('./pod_demo.js'), mayoria: require('../mayoria.js'), asignacion: require('../asignacion.js'),
+        comparador: require('../comparador.js') }
+    : { validacion: raiz.PS.validacion, paginacion: raiz.PS.paginacion, datos: raiz.PS.DATOS_DEMO, pod: raiz.PS.pod, podDemo: raiz.PS.POD_DEMO, mayoria: raiz.PS.mayoria,
+        asignacion: raiz.PS.asignacion, comparador: raiz.PS.comparador };
   var modulo = fabrica(dep, raiz);
   if (esNode) { module.exports = modulo; }
   raiz.PS = raiz.PS || {};
@@ -24,6 +26,7 @@
   var CLAVE_ALMACEN = 'podspace-demo-v4';   // v4: E4 (tutorías y escenarios)
   var USUARIO_DEMO = { id: 1, login: 'demo', nombre: 'Responsable de espacios (demo)', rol: 'responsable_espacios' };
   var CLAVE_DEMO = 'demo1234';
+  var VERSION = '5.0.0';
   var CATALOGOS = {
     tipologias: [
       { valor: 'individual', etiqueta: 'Individual' }, { valor: 'compartido', etiqueta: 'Compartido' },
@@ -1422,7 +1425,66 @@
         reciente: function (x) { return -x.id; }, nombre: function (x) { return x.nombre; }, asignados: function (x) { return x.resumen.totales.asignados; }
       }, accion + '_OK');
     }
+    // ------------------------------------------------ E5: comparador y exportación
+    function cargarEsc(id) {
+      var e = buscarEsc(id);
+      return { cabecera: cabeceraEsc(e, huellaCurso(e.curso_academico)), resultado: copia(e.resultado) };
+    }
+    function idsEsc() {
+      var v = p.ids === undefined || p.ids === null ? '' : p.ids;
+      var lista = Array.isArray(v) ? v : String(v).trim().split(/\s*,\s*/).filter(function (x) { return x !== ''; });
+      var ids = [];
+      lista.forEach(function (x) {
+        if (!/^\d+$/.test(String(x).trim()) || parseInt(x, 10) < 1) {
+          err(422, 'VALIDACION', 'Identificadores no válidos.', { ids: 'Use identificadores numéricos separados por comas.' });
+        }
+        if (ids.indexOf(parseInt(x, 10)) === -1) { ids.push(parseInt(x, 10)); }
+      });
+      var C = dep.comparador;
+      if (ids.length < C.MIN_ESCENARIOS || ids.length > C.MAX_ESCENARIOS) {
+        var rango = 'Entre ' + C.MIN_ESCENARIOS + ' y ' + C.MAX_ESCENARIOS + ' escenarios distintos.';
+        err(422, 'VALIDACION', 'Elija entre ' + C.MIN_ESCENARIOS + ' y ' + C.MAX_ESCENARIOS + ' escenarios distintos.', { ids: rango });
+      }
+      return ids.map(cargarEsc);
+    }
+    if (accion === 'COMPARAR') { return ok(dep.comparador.comparar(idsEsc()), 200, 'COMPARAR_OK'); }
+    if (accion === 'COMPARAR_DOCENTES') {
+      var cd = dep.comparador.docentes(idsEsc());
+      var solo = p.solo_distintos !== 'no';
+      var qc = String(p.q || '').trim() === '' ? '' : dep.pod.normalizar(p.q);
+      return paginarLista(cd.filter(function (d) {
+        return (!solo || d.distinto) && (qc === '' || dep.pod.normalizar(d.nombre + ' ' + d.identificador + ' ' + d.departamento_nombre).indexOf(qc) !== -1);
+      }), p, { orden: function (d) { return d.orden; }, nombre: function (d) { return d.nombre; } }, 'COMPARAR_DOCENTES_OK');
+    }
+    if (accion === 'EXPORTAR') {
+      var formato = String(p.formato || 'csv');
+      if (formato !== 'csv' && formato !== 'pdf') { err(422, 'VALIDACION', 'Formato no válido.', { formato: 'Use csv o pdf.' }); }
+      var C2 = dep.comparador, titulo, datosX, secc, nom;
+      if (p.ids !== undefined && p.ids !== null && p.ids !== '') {
+        var escs = idsEsc(), cmp = C2.comparar(escs);
+        titulo = 'Comparación de escenarios'; datosX = C2.datosComparacion(cmp); secc = C2.seccionesComparacion(cmp, C2.docentes(escs));
+        nom = 'comparacion_' + cmp.escenarios.map(function (x) { return x.id; }).join('-');
+      } else {
+        var ex = cargarEsc(idEsc());
+        titulo = 'Escenario de asignación'; datosX = C2.datosEscenario(ex.cabecera);
+        secc = C2.seccionesEscenario(ex.cabecera, C2.tablas(ex.cabecera.resumen, ex.resultado.despachos), ex.resultado.docentes);
+        nom = 'escenario_' + ex.cabecera.id;
+      }
+      // En el modo demo no hay PDF: se devuelve el mismo informe en HTML para imprimirlo (o guardarlo como PDF) desde el navegador
+      if (formato === 'pdf') {
+        return { estado: 200, archivo: { nombre: nom + '.html', tipo: 'text/html; charset=utf-8', imprimir: true,
+          contenido: C2.informeHtml(titulo, datosX, secc, 'Generado el ' + ahoraSql() + ' · PODSpace ' + VERSION + ' (modo demo)') } };
+      }
+      return { estado: 200, archivo: { nombre: nom + '.csv', tipo: 'text/csv; charset=utf-8', contenido: C2.csv(titulo, datosX, secc) } };
+    }
+
     var f = buscarEsc(idEsc());
+    if (accion === 'TABLAS') {
+      var te = cargarEsc(f.id);
+      var tt = dep.comparador.tablas(te.cabecera.resumen, te.resultado.despachos);
+      return ok({ escenario: { id: f.id, nombre: f.nombre }, por_centro: tt.por_centro, total: tt.total, por_edificio: tt.por_edificio, sin_centro: tt.sin_centro },
+        200, 'TABLAS_OK');
+    }
     if (accion === 'SHOWCURRENT') {
       var c = cabeceraEsc(f, huellaCurso(f.curso_academico));
       c.centros_departamento = copia(f.resultado.centros_departamento);
@@ -1649,7 +1711,7 @@
     censo: ['RESUMEN', 'CURSOS'], importacion: ['PLANTILLA', 'VALIDAR', 'APLICAR', 'DESCARTAR', 'SEARCH', 'SEARCH_BY', 'SHOWCURRENT'],
     docente: ACCIONES_CRUD, docencia: ACCIONES_CRUD, departamento: ACCIONES_CRUD, categoria: ACCIONES_CRUD, titulacion: ACCIONES_CRUD, asignatura: ACCIONES_CRUD,
     mayoria: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'CENTROS', 'REGLAS'], ocupacion: ['RESUMEN', 'DESPACHOS', 'PUESTOS', 'DESAJUSTES', 'VINCULAR'],
-    asignacion: ['REGLAS', 'CALCULAR'], escenario: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'DOCENTES', 'DESPACHOS', 'EDIT', 'DELETE']
+    asignacion: ['REGLAS', 'CALCULAR'], escenario: ['SEARCH', 'SEARCH_BY', 'SHOWCURRENT', 'DOCENTES', 'DESPACHOS', 'EDIT', 'DELETE', 'TABLAS', 'COMPARAR', 'COMPARAR_DOCENTES', 'EXPORTAR']
   };
 
   function usuarioDelToken(token) {
@@ -1723,7 +1785,7 @@
         if (accion === 'LOGOUT') { bd.tokens = bd.tokens.filter(function (x) { return x !== token; }); guardar(); return ok(null, 200, 'LOGOUT_OK'); }
         return ok(usuario, 200, 'ME_OK');
       }
-      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E4', version: '4.0.0', esquema: 4, demo: true }, 200, 'PING_OK'); }
+      if (controlador === 'sistema') { return ok({ aplicacion: 'PODSpace', entrega: 'E5', version: VERSION, esquema: 4, demo: true }, 200, 'PING_OK'); }
       if (controlador === 'censo') {
         return accion === 'RESUMEN' ? resumenCenso(params) : ok({ cursos: cursos(), curso_defecto: cursoPorDefecto() }, 200, 'CURSOS_OK');
       }

@@ -229,8 +229,8 @@ class Escenarios
         unset($d);
         $despachos = array_values($despachos);
         usort($despachos, function ($a, $b) {
-            return strcmp((string)$a['centro_codigo'], (string)$b['centro_codigo']) ?: (strcmp($a['edificio_codigo'], $b['edificio_codigo'])
-                ?: ($a['planta_numero'] <=> $b['planta_numero'] ?: (strcmp($a['codigo'], $b['codigo']) ?: $a['despacho_id'] <=> $b['despacho_id'])));
+            return strcmp((string)$a['centro_codigo'], (string)$b['centro_codigo']) ?: (strcmp((string)$a['edificio_codigo'], (string)$b['edificio_codigo'])
+                ?: ($a['planta_numero'] <=> $b['planta_numero'] ?: (strcmp((string)$a['codigo'], (string)$b['codigo']) ?: $a['despacho_id'] <=> $b['despacho_id'])));
         });
 
         return ['parametros' => $param, 'resumen' => self::resumen($docentes, $despachos, $e, $reglas), 'docentes' => $docentes, 'despachos' => $despachos,
@@ -277,6 +277,12 @@ class Escenarios
             }
         }
         foreach ($despachos as $d) {
+            if (!isset($porCentro[$d['centro_id']])) {
+                // Edificio con un centro que no está en la tabla centro (datos de otra aplicación o incompletos)
+                $porCentro[$d['centro_id']] = ['centro_id' => $d['centro_id'], 'codigo' => '#' . $d['centro_id'],
+                    'nombre' => $d['centro_id'] ? 'Centro no encontrado (id ' . $d['centro_id'] . ')' : 'Sin centro',
+                    'demanda' => 0, 'asignados' => 0, 'sin_plaza' => 0, 'puestos_bolsa' => 0, 'puestos_libres' => 0, 'puestos_fijos' => 0];
+            }
             $t['puestos_bolsa'] += $d['asignados'] + $d['libres'];
             $t['puestos_fijos'] += $d['fijos'];
             $t['puestos_libres'] += $d['libres'];
@@ -299,7 +305,7 @@ class Escenarios
         $t['sin_centro'] = $sinCentro;
         $pc = array_values($porCentro);
         usort($pc, function ($a, $b) {
-            return strcmp($a['codigo'], $b['codigo']);
+            return strcmp((string)$a['codigo'], (string)$b['codigo']);
         });
         return ['totales' => $t, 'por_centro' => $pc, 'por_nivel' => array_values($porNivel)];
     }

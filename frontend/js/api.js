@@ -89,8 +89,86 @@
     });
   }
 
+  function nombreDeCabecera(cd, defecto) {
+    var m = /filename="?([^";]+)"?/i.exec(cd || '');
+    return m ? m[1] : defecto;
+  }
+  function guardarBlob(nombre, blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  /**
+   * Modo demo: el «PDF» es un informe HTML. Se escribe en la ventana abierta al
+   * pulsar (si el navegador la ha dejado abrir) y se lanza la impresión, desde
+   * donde se puede «Guardar como PDF»; si no hay ventana, se descarga el HTML.
+   */
+  function imprimirHtml(archivo, ventana) {
+    if (!ventana || ventana.closed) {
+      guardarBlob(archivo.nombre, new Blob([archivo.contenido], { type: archivo.tipo }));
+      return false;
+    }
+    ventana.document.open(); ventana.document.write(archivo.contenido); ventana.document.close();
+    setTimeout(function () { try { ventana.focus(); ventana.print(); } catch (e) { /* el usuario puede imprimir a mano */ } }, 300);
+    return true;
+  }
+
+  /**
+   * Descarga un fichero que genera la API (exportaciones CSV/PDF). Las acciones
+   * de exportación devuelven el fichero, no JSON; los errores sí llegan en JSON.
+   * Resuelve con { nombre }.
+   */
+  function descargar(controlador, accion, params) {
+    if (CONFIG.MODO_DEMO) {
+      // La ventana se abre ya, dentro del clic, para que el navegador no la bloquee
+      var ventana = null;
+      if (params && params.formato === 'pdf') { try { ventana = window.open('', '_blank'); } catch (e) { ventana = null; } }
+      return new Promise(function (resolver) {
+        setTimeout(function () { resolver(PS.servidorMock.atender(controlador, accion, params, PS.sesion.token())); }, 120);
+      }).then(function (r) {
+        if (!r.archivo) {
+          if (ventana) { ventana.close(); }
+          return tratar(r.estado, r.cuerpo, controlador, accion);
+        }
+        if (r.archivo.imprimir) { return { nombre: r.archivo.nombre, imprimir: imprimirHtml(r.archivo, ventana) }; }
+        guardarBlob(r.archivo.nombre, new Blob([r.archivo.contenido], { type: r.archivo.tipo }));
+        return { nombre: r.archivo.nombre, imprimir: false };
+      });
+    }
+    var base = CONFIG.API_URL || '../backend/index.php';
+    var url = new URL(base, window.location.href);
+    url.searchParams.set('controlador', controlador);
+    url.searchParams.set('action', accion);
+    Object.keys(params || {}).forEach(function (k) {
+      var v = params[k];
+      if (v !== undefined && v !== null && v !== '') { url.searchParams.set(k, v); }
+    });
+    var opciones = { method: 'GET', headers: {} };
+    var token = PS.sesion.token();
+    if (token) { opciones.headers.Authorization = 'Bearer ' + token; }
+    return fetch(url.toString(), opciones).then(function (res) {
+      var tipo = res.headers.get('Content-Type') || '';
+      if (!res.ok || tipo.indexOf('application/json') === 0) {
+        return res.text().then(function (texto) {
+          var cuerpo = null;
+          try { cuerpo = texto ? JSON.parse(texto) : null; } catch (e) {
+            throw new ErrorApi(res.status, 'RESPUESTA_NO_VALIDA', 'La API no ha devuelto el fichero (HTTP ' + res.status + ').');
+          }
+          return tratar(res.status, cuerpo, controlador, accion);
+        });
+      }
+      var nombre = nombreDeCabecera(res.headers.get('Content-Disposition'), 'exportacion');
+      return res.blob().then(function (b) { guardarBlob(nombre, b); return { nombre: nombre, imprimir: false }; });
+    }, function () {
+      throw new ErrorApi(0, 'SIN_CONEXION', 'No se puede contactar con la API (' + base + '). Revise la conexión y API_URL en config.js.');
+    });
+  }
+
   PS.api = {
     modoDemo: function () { return !!CONFIG.MODO_DEMO; },
+    descargar: descargar,
     /** opcionesLlamada (opcional): { tiempoEspera: ms } para operaciones largas como la carga del POD */
     llamar: function (controlador, accion, params, opcionesLlamada) {
       return CONFIG.MODO_DEMO ? llamarDemo(controlador, accion, params) : llamarReal(controlador, accion, params, opcionesLlamada);

@@ -6,6 +6,10 @@
  * cambiar de política sin recargar, volver exactamente al resultado anterior
  * y conservar los escenarios que interesen. Los escenarios son propuestas: no
  * cambian la ocupación real de los puestos.
+ *
+ * E5: pestaña «Necesarios / disponibles» (despachos necesarios frente a
+ * disponibles por centro y resumen por edificio), exportación del informe en
+ * CSV y PDF y acceso al comparador de escenarios.
  */
 (function (PS) {
   'use strict';
@@ -57,8 +61,8 @@
     actual: null,      // cabecera del escenario mostrado
     pila: [],          // escenarios vistos en esta sesión, para «volver al anterior»
     pestana: 'docentes',
-    filtros: { docentes: {}, despachos: {} },
-    pagina: { docentes: 1, despachos: 1 },
+    filtros: { docentes: {}, despachos: {}, necesarios: {} },
+    pagina: { docentes: 1, despachos: 1, necesarios: 1 },
     reglas: null
   };
 
@@ -216,7 +220,7 @@
       function mostrar(c, apilar) {
         if (apilar && est.pila[est.pila.length - 1] !== c.id) { est.pila.push(c.id); }
         if (!est.actual || est.actual.id !== c.id) {
-          est.pagina = { docentes: 1, despachos: 1 };
+          est.pagina = { docentes: 1, despachos: 1, necesarios: 1 };
         }
         est.actual = c;
         sincronizarFormulario(c);
@@ -252,9 +256,11 @@
           '<i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Volver al anterior</button>' +
           '<button type="button" class="btn btn-sm ' + (c.conservado ? 'btn-primary' : 'btn-outline-secondary') + '" data-accion="conservar" aria-pressed="' + c.conservado + '">' +
           '<i class="bi ' + (c.conservado ? 'bi-pin-fill' : 'bi-pin') + ' me-1" aria-hidden="true"></i>' + (c.conservado ? 'Conservado' : 'Conservar') + '</button>' +
+          '<a class="btn btn-sm btn-outline-secondary" href="#/comparador?ids=' + c.id + (anterior ? ',' + anterior : '') + '"><i class="bi bi-layout-three-columns me-1" aria-hidden="true"></i>Comparar</a>' +
           '<div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Más</button><ul class="dropdown-menu dropdown-menu-end">' +
           '<li><button type="button" class="dropdown-item" data-accion="renombrar"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Renombrar y notas</button></li>' +
-          '<li><button type="button" class="dropdown-item" data-accion="exportar"><i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>Exportar CSV (por profesor)</button></li>' +
+          '<li><button type="button" class="dropdown-item" data-exportar="csv"><i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>Exportar informe (CSV)</button></li>' +
+          '<li><button type="button" class="dropdown-item" data-exportar="pdf"><i class="bi bi-filetype-pdf me-2" aria-hidden="true"></i>Exportar informe (PDF)</button></li>' +
           '<li><hr class="dropdown-divider"></li><li><button type="button" class="dropdown-item text-danger" data-accion="borrar"><i class="bi bi-trash me-2" aria-hidden="true"></i>Borrar escenario</button></li></ul></div>' +
           '</div></div>' +
           (c.desactualizado ? '<div class="alert alert-warning small mt-3 mb-0 py-2" role="status"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>' +
@@ -284,7 +290,8 @@
           '<th scope="col" class="text-end">Doc.</th><th scope="col" class="text-end">Asign.</th><th scope="col" class="text-end">Sin plaza</th><th scope="col" class="text-end">Excl.</th></tr></thead><tbody>' + filasNivel + '</tbody></table></div>' +
           '</div></div></div></div>' +
           '<div class="card shadow-sm"><div class="card-header bg-body pb-0"><ul class="nav nav-tabs card-header-tabs" role="tablist">' +
-          pestana('docentes', 'Por profesor', 'bi-person-lines-fill') + pestana('despachos', 'Por despacho', 'bi-door-open') + '</ul></div>' +
+          pestana('docentes', 'Por profesor', 'bi-person-lines-fill') + pestana('despachos', 'Por despacho', 'bi-door-open') +
+          pestana('necesarios', 'Necesarios / disponibles', 'bi-table') + '</ul></div>' +
           '<div class="card-body"><div data-zona="filtros-detalle"></div><div data-zona="detalle" role="tabpanel"></div><div data-zona="paginador"></div></div></div>';
 
         function pestana(k, txt, icono) {
@@ -319,7 +326,9 @@
         });
         zEsc.querySelector('[data-accion="renombrar"]').addEventListener('click', renombrar);
         zEsc.querySelector('[data-accion="borrar"]').addEventListener('click', borrar);
-        zEsc.querySelector('[data-accion="exportar"]').addEventListener('click', exportar);
+        zEsc.querySelectorAll('[data-exportar]').forEach(function (b) {
+          b.addEventListener('click', function () { exportar(b.getAttribute('data-exportar')); });
+        });
         pintarFiltros();
         cargarDetalle();
         try { history.replaceState(null, '', '#/asignacion?escenario=' + c.id); } catch (e) { /* sin historial */ }
@@ -334,6 +343,12 @@
       // ---------------------------------------------------------------- detalle
       function pintarFiltros() {
         var z = zEsc.querySelector('[data-zona="filtros-detalle"]');
+        if (est.pestana === 'necesarios') {
+          z.innerHTML = '<p class="small text-body-secondary mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>' +
+            '<strong>Despachos necesarios</strong>: los mínimos del centro que dan puesto a toda su demanda, empezando por los que más puestos tienen para repartir. ' +
+            'Si los disponibles no llegan, hay déficit de puestos.</p>';
+          return;
+        }
         var f = est.filtros[est.pestana];
         var centros = (est.actual.resumen.por_centro || []).map(function (c) { return '<option value="' + c.centro_id + '">' + ui.esc(c.codigo) + '</option>'; }).join('');
         var html = '<form class="row g-2 align-items-end mb-3" role="search" aria-label="Filtrar el resultado">' +
@@ -379,6 +394,12 @@
         var p = { id: est.actual.id, pagina: est.pagina[pest], tam_pagina: pest === 'despachos' ? 12 : ((window.PODSPACE_CONFIG || {}).TAM_PAGINA || 10) };
         Object.keys(est.filtros[pest]).forEach(function (k) { if (est.filtros[pest][k] !== '' && est.filtros[pest][k] !== undefined) { p[k] = est.filtros[pest][k]; } });
         zD.innerHTML = ui.cargando(); zP.innerHTML = '';
+        if (pest === 'necesarios') {
+          PS.api.llamar('escenario', 'TABLAS', { id: est.actual.id }).then(function (r) {
+            if (est.pestana === pest) { pintarNecesarios(zD, r.datos); }
+          }, function (e) { zD.innerHTML = ui.error(e, cargarDetalle); });
+          return;
+        }
         PS.api.llamar('escenario', pest === 'docentes' ? 'DOCENTES' : 'DESPACHOS', p).then(function (r) {
           if (est.pestana !== pest) { return; }
           if (pest === 'docentes') { pintarDocentes(zD, r.datos); } else { pintarDespachos(zD, r.datos); }
@@ -403,6 +424,10 @@
               '<td>' + insigniaEstado(d.estado) + '<div class="mt-1">' + insigniaCambio(d.cambio) + '</div>' +
               (d.motivo ? '<div class="small text-body-secondary">' + ui.esc(d.motivo) + '</div>' : '') + '</td></tr>';
           }).join('') + '</tbody></table></div>';
+      }
+
+      function pintarNecesarios(z, t) {
+        z.innerHTML = PS.vistas.comparador.tablaNecesarios(t) + PS.vistas.comparador.tablaEdificios(t);
       }
 
       function pintarDespachos(z, l) {
@@ -455,25 +480,8 @@
           }, function (e) { ui.toast(e.mensaje, 'danger'); });
         });
       }
-      function exportar() {
-        var c = est.actual, acum = [];
-        function pagina(n) {
-          return PS.api.llamar('escenario', 'DOCENTES', { id: c.id, pagina: n, tam_pagina: 100 }).then(function (r) {
-            acum = acum.concat(r.datos);
-            return r.paginacion.pagina < r.paginacion.paginas ? pagina(n + 1) : acum;
-          });
-        }
-        pagina(1).then(function (l) {
-          function u(x) { return x ? x.centro_codigo + ' ' + x.edificio_codigo + ' ' + x.despacho_codigo + ' p' + x.numero : ''; }
-          var csv = [['orden', 'identificador', 'docente', 'categoria', 'departamento', 'prioridad', 'horas', 'reparto', 'grupo', 'centro', 'centro_mayoria', 'puesto_actual', 'puesto_propuesto', 'resultado', 'cambio', 'motivo']]
-            .concat(l.map(function (d) {
-              return [d.orden, d.identificador, d.nombre, d.categoria_codigo, d.departamento_nombre, (d.nivel + 1) + '. ' + d.nivel_nombre, String(d.horas).replace('.', ','),
-                d.reparto, d.grupo, d.zona_centro_codigo, d.centro_mayoria_codigo, u(d.actual), u(d.propuesto), ESTADO[d.estado].etiqueta, CAMBIO[d.cambio].etiqueta, d.motivo];
-            })).map(function (f) {
-              return f.map(function (v) { v = v === null || v === undefined ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';');
-            }).join('\r\n');
-          ui.descargar('escenario_' + c.id + '.csv', '﻿' + csv);
-        }, function (e) { ui.toast(e.mensaje, 'danger'); });
+      function exportar(formato) {
+        PS.vistas.comparador.exportar({ id: est.actual.id, formato: formato });
       }
       function sinEscenario() {
         zEsc.innerHTML = '<div class="card shadow-sm"><div class="card-body">' + ui.vacio('bi-diagram-3', 'Elija una política y pulse «Calcular asignación» para ver la primera propuesta.') + '</div></div>';
