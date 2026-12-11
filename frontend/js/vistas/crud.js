@@ -15,12 +15,12 @@
   PS.opciones = {
     centros: function () {
       return PS.api.todos('centro').then(function (l) {
-        return l.map(function (c) { return { valor: c.id, etiqueta: c.codigo + ' · ' + c.nombre }; });
+        return l.map(function (c) { return { valor: c.id, etiqueta: PS.ui.unir(c.codigo, c.nombre) }; });
       });
     },
     edificios: function (centroId) {
       return PS.api.todos('edificio', centroId ? { centro_id: centroId } : null).then(function (l) {
-        return l.map(function (e) { return { valor: e.id, etiqueta: (centroId ? '' : e.centro_codigo + ' · ') + e.codigo + ' · ' + e.nombre }; });
+        return l.map(function (e) { return { valor: e.id, etiqueta: PS.ui.unir(centroId ? '' : e.centro_codigo, e.codigo, e.nombre) }; });
       });
     },
     plantas: function (edificioId) {

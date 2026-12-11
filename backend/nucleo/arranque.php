@@ -20,11 +20,22 @@ function podspace_config(): array
 {
     // PODSPACE_CONFIG permite usar otro fichero (lo usan las pruebas automáticas)
     $ruta = getenv('PODSPACE_CONFIG') ?: PODSPACE_RAIZ . '/config/config.php';
-    if (!is_file($ruta)) {
+    if (is_file($ruta)) {
+        $config = require $ruta;
+    } elseif (getenv('PODSPACE_BD_HOST')) {
+        // Sin config.php (p. ej. en Vercel): la conexión llega en variables de
+        // entorno, para que la contraseña no esté en el repositorio.
+        $config = ['bd' => [
+            'host'    => getenv('PODSPACE_BD_HOST'),
+            'puerto'  => (int)(getenv('PODSPACE_BD_PUERTO') ?: 3306),
+            'nombre'  => (string)getenv('PODSPACE_BD_NOMBRE'),
+            'usuario' => (string)getenv('PODSPACE_BD_USUARIO'),
+            'clave'   => (string)getenv('PODSPACE_BD_CLAVE'),
+        ]];
+    } else {
         throw new ErrorApi(500, 'SIN_CONFIGURACION',
             'Falta config/config.php. Ejecute el instalador o copie config.ejemplo.php como config.php.');
     }
-    $config = require $ruta;
     if (!is_array($config)) {
         throw new ErrorApi(500, 'CONFIGURACION_INVALIDA', 'config/config.php debe devolver un array.');
     }

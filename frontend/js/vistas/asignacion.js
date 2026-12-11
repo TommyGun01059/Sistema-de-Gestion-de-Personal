@@ -44,7 +44,7 @@
   }
   function ubic(u) {
     if (!u) { return '<span class="text-body-tertiary">—</span>'; }
-    return '<span class="text-nowrap"><a href="#/despachos/' + u.despacho_id + '" title="' + ui.esc(u.centro_codigo + ' · ' + u.edificio_codigo + ' · despacho ' + u.despacho_codigo) + '">' +
+    return '<span class="text-nowrap"><a href="#/despachos/' + u.despacho_id + '" title="' + ui.esc(ui.unir(u.centro_codigo, u.edificio_codigo, 'despacho ' + u.despacho_codigo)) + '">' +
       ui.esc(u.edificio_codigo + ' ' + u.despacho_codigo) + '</a> <span class="text-body-secondary">p. ' + u.numero + '</span></span>' +
       '<div class="text-body-secondary">' + ui.esc(u.centro_codigo) + '</div>';
   }
@@ -350,7 +350,7 @@
           return;
         }
         var f = est.filtros[est.pestana];
-        var centros = (est.actual.resumen.por_centro || []).map(function (c) { return '<option value="' + c.centro_id + '">' + ui.esc(c.codigo) + '</option>'; }).join('');
+        var centros = (est.actual.resumen.por_centro || []).map(function (c) { return '<option value="' + c.centro_id + '">' + ui.esc(c.codigo || c.nombre) + '</option>'; }).join('');
         var html = '<form class="row g-2 align-items-end mb-3" role="search" aria-label="Filtrar el resultado">' +
           '<div class="col-6 col-md-3"><label class="form-label small mb-1" for="fd-centro">Centro</label><select class="form-select form-select-sm" id="fd-centro" name="centro_id"><option value="">Todos</option>' + centros + '</select></div>';
         if (est.pestana === 'docentes') {
@@ -436,7 +436,7 @@
           return '<span class="me-3"><span class="muestra-puesto pu-' + k + '"><i class="bi ' + TIPO_PUESTO[k].icono + '"></i></span> ' + TIPO_PUESTO[k].etiqueta + '</span>';
         }).join('') + '</div><div class="row g-3">' + l.map(function (d) {
           return '<div class="col-md-6 col-xxl-4"><div class="card h-100 tarjeta-desp-esc"><div class="card-body p-3">' +
-            '<div class="d-flex justify-content-between gap-2"><h4 class="h6 mb-0"><a href="#/despachos/' + d.despacho_id + '">' + ui.esc(d.centro_codigo + ' · ' + d.edificio_codigo + ' · ' + d.codigo) + '</a></h4>' +
+            '<div class="d-flex justify-content-between gap-2"><h4 class="h6 mb-0"><a href="#/despachos/' + d.despacho_id + '">' + ui.esc(ui.unir(d.centro_codigo, d.edificio_codigo, d.codigo)) + '</a></h4>' +
             '<span class="small text-body-secondary text-nowrap">planta ' + d.planta_numero + ' · cap. ' + d.capacidad + '</span></div>' +
             '<ul class="list-unstyled small mb-0 mt-2">' + d.puestos.map(function (p) {
               var tp = TIPO_PUESTO[p.tipo];

@@ -299,9 +299,14 @@
     return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); };
   }
 
+  /** Une con « · » las partes que tienen valor (los códigos nulos de tablas compartidas no salen como «null»). */
+  function unir() {
+    return Array.prototype.filter.call(arguments, function (x) { return x !== null && x !== undefined && x !== ''; }).join(' · ');
+  }
+
   PS.ui = {
     esc: esc, crear: crear, toast: toast, confirmar: confirmar, formulario: formulario, paginador: paginador,
     barraOcupacion: barraOcupacion, cargando: cargando, vacio: vacio, error: error, etiquetaDe: etiquetaDe, debounce: debounce,
-    numero: numero, fecha: fecha, descargar: descargar
+    numero: numero, fecha: fecha, descargar: descargar, unir: unir
   };
 })(window.PS = window.PS || {});

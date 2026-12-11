@@ -1,5 +1,12 @@
 # Cambios
 
+## 5.0.0 · ajustes de despliegue (11/12/2026)
+
+- **Vercel:** `vercel.json` y `api/index.php` para el runtime `vercel-php`; sin `config.php`, la API toma la conexión de las variables `PODSPACE_BD_*`.
+- **Códigos nulos de DBUNI:** los centros, edificios o catálogos sin código ya no se muestran como «null · …» en filtros y etiquetas (`ui.unir`).
+- **Manual de instalación:** instalación en Windows, DBUNI y Vercel; el paquete de ejemplo es el de la E5.
+- Pruebas nuevas: configuración por variables de entorno (PHPUnit) y `ui.unir` (Jest).
+
 ## 5.0.0 · E5 — Tablas resumen, comparador de escenarios y cierre (11/12/2026)
 
 ### Nuevo

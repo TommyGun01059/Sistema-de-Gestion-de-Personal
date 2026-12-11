@@ -8,16 +8,16 @@
     return PS.api.todos('departamento').then(function (l) { return l.map(function (x) { return { valor: x.id, etiqueta: x.nombre + ' (' + x.codigo + ')' }; }); });
   };
   PS.opciones.categorias = function () {
-    return PS.api.todos('categoria').then(function (l) { return l.map(function (x) { return { valor: x.id, etiqueta: x.codigo + ' · ' + x.nombre }; }); });
+    return PS.api.todos('categoria').then(function (l) { return l.map(function (x) { return { valor: x.id, etiqueta: PS.ui.unir(x.codigo, x.nombre) }; }); });
   };
   PS.opciones.titulaciones = function (centroId) {
     return PS.api.todos('titulacion', centroId ? { centro_id: centroId } : null).then(function (l) {
-      return l.map(function (x) { return { valor: x.id, etiqueta: x.codigo + ' · ' + x.nombre }; });
+      return l.map(function (x) { return { valor: x.id, etiqueta: PS.ui.unir(x.codigo, x.nombre) }; });
     });
   };
   PS.opciones.asignaturas = function (titulacionId) {
     return PS.api.todos('asignatura', titulacionId ? { titulacion_id: titulacionId } : null).then(function (l) {
-      return l.map(function (x) { return { valor: x.id, etiqueta: x.codigo + ' · ' + x.nombre + (titulacionId ? '' : ' (' + x.titulacion_codigo + ')') }; });
+      return l.map(function (x) { return { valor: x.id, etiqueta: PS.ui.unir(x.codigo, x.nombre) + (titulacionId ? '' : ' (' + x.titulacion_codigo + ')') }; });
     });
   };
   PS.opciones.cursos = function () {

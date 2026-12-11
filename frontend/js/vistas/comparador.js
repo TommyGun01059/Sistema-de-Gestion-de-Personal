@@ -27,7 +27,7 @@
   }
   function puesto(u) {
     if (!u) { return '<span class="text-body-tertiary">—</span>'; }
-    return '<span class="text-nowrap" title="' + ui.esc(u.centro_codigo + ' · ' + u.edificio_codigo + ' · despacho ' + u.despacho_codigo) + '">' +
+    return '<span class="text-nowrap" title="' + ui.esc(ui.unir(u.centro_codigo, u.edificio_codigo, 'despacho ' + u.despacho_codigo)) + '">' +
       ui.esc(u.edificio_codigo + ' ' + u.despacho_codigo) + ' <span class="text-body-secondary">p. ' + u.numero + '</span></span>';
   }
   function insigniaEstado(k) {

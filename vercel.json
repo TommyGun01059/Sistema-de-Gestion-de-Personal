@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/index.php": { "runtime": "vercel-php@0.7.4" }
+  },
+  "routes": [
+    { "src": "/", "status": 308, "headers": { "Location": "/frontend/" } },
+    { "src": "/backend/index\\.php", "dest": "/api/index.php" },
+    { "src": "/backend/(.*)", "status": 404, "dest": "/404" },
+    { "src": "/api/(?!index\\.php).*", "status": 404, "dest": "/404" }
+  ]
+}

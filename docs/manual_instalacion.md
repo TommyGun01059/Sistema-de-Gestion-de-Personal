@@ -20,8 +20,8 @@ No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incl
 ## 2. Instalación
 
 ```bash
-unzip podspace-e4-4.0.0.zip
-cd podspace-e4-4.0.0
+unzip podspace-e5-5.0.0.zip
+cd podspace-e5-5.0.0
 sudo ./instalar.sh --demo
 ```
 
@@ -54,6 +54,46 @@ sudo PODSPACE_ADMIN_CLAVE='…' ./instalar.sh -y --demo --admin-login=gestor \
 ```
 
 `./instalar.sh --ayuda` muestra todas las opciones.
+
+### Windows en local (contra DBUNI o una MariaDB propia)
+
+Sin Apache: el servidor integrado de PHP sirve frontend y API desde la raíz del repositorio.
+
+1. `instalar_php.bat` (solo la primera vez): instala PHP 8.3 con `winget`. Cierre y abra de nuevo la consola.
+2. Obtenga la rama `entrega-5` (`git clone --branch entrega-5 …`, GitHub Desktop o *Download ZIP*).
+3. Cree `backend\config\config.php` a partir de `config.ejemplo.php` con la conexión (sección `bd`). No está en Git: contiene la contraseña.
+4. Compruebe `frontend\config.js`: `API_URL: '../backend/index.php'` y `MODO_DEMO: false`.
+5. Doble clic en **`arrancar_conservando.bat`**: aplica las migraciones pendientes, crea el usuario `admin` (contraseña `admin1234`, cámbiela) solo si no existe y arranca `http://localhost:8080/frontend/`. No toca los datos.
+
+| Script | Qué hace |
+|---|---|
+| `arrancar_conservando.bat` | Migraciones + `admin` si falta + servidor. Uso normal contra DBUNI |
+| `arrancar_local.bat` | Solo el servidor (y abre el navegador) |
+| `preparar_local.bat` | Crea BD y tablas, `admin` y **datos de demostración**. Solo con una MariaDB propia y vacía: **nunca contra DBUNI** |
+| `ver_bd.bat` | Bases de datos, permisos y tablas visibles para el usuario de `config.php` |
+| `ver_usuario.bat` | Formato de la contraseña de un usuario (sin mostrar el hash) |
+
+La ventana del servidor debe quedar abierta; solo puede haber un servidor en el puerto 8080.
+
+### DBUNI (base de datos compartida)
+
+- `dbuni_personal` ya trae las tablas de la E1. El usuario de la aplicación (`personal_user`) no tiene permiso de `CREATE`, así que las tablas de la E2 a la E4 las crea **una vez** un administrador ejecutando `podspace_tablas_E2_E4.sql` (raíz del repositorio). La E5 no añade tablas.
+- La tabla `usuario` es compartida: PODSpace solo acepta contraseñas bcrypt (`$2y$`/`$2b$`), no MD5. Alta o cambio de contraseña con `bin/crear_usuario.php`.
+- Si DBUNI expone las tablas como **vistas** sobre otra base de datos, todas tienen que resolver: un error `1356 View … references invalid table(s)` en el registro del servidor significa que falta una tabla de origen o un permiso del definidor de la vista, y lo debe corregir el administrador de DBUNI.
+
+### Vercel
+
+Vercel no ejecuta PHP de serie: hay que usar el runtime comunitario `vercel-php`. El repositorio ya trae `vercel.json` y `api/index.php`:
+
+- `api/index.php` carga `backend/index.php`; `vercel.json` le asigna `vercel-php@0.7.4`, redirige `/` a `/frontend/`, envía `/backend/index.php` a la API (así `config.js` no cambia) y bloquea el resto de `/backend/`.
+
+En el panel del proyecto de Vercel:
+
+1. *Settings → Build and Deployment → Root Directory*: **vacío** (la raíz del repositorio, no `frontend`). *Framework Preset*: *Other*, sin comando de build.
+2. *Settings → Environment Variables*: `PODSPACE_BD_HOST`, `PODSPACE_BD_PUERTO` (3306), `PODSPACE_BD_NOMBRE`, `PODSPACE_BD_USUARIO` y `PODSPACE_BD_CLAVE`. Sin `config.php`, la API toma la conexión de ahí, y la contraseña no entra en Git.
+3. Redespliegue y compruebe `https://<proyecto>.vercel.app/backend/index.php?controlador=sistema&action=PING`.
+
+La base de datos debe aceptar conexiones desde cualquier IP: las de Vercel cambian.
 
 ## 3. Actualización
 
@@ -202,7 +242,9 @@ sudo mysql -e "DROP DATABASE podspace; DROP USER 'podspace'@'localhost';"
 | Síntoma | Causa y solución |
 |---|---|
 | «No se puede contactar con la API» en el acceso | `API_URL` de `config.js` no apunta a la API. Compruebe que `http://<servidor>/<ruta-api>/index.php?controlador=sistema&action=PING` responde `PING_OK` |
-| `500 SIN_CONFIGURACION` | Falta `config/config.php`: ejecute el instalador |
+| `500 SIN_CONFIGURACION` | Falta `config/config.php` (y no hay variables `PODSPACE_BD_*`): ejecute el instalador o cree el fichero |
 | `500 ERROR_BD` | Datos de conexión incorrectos en `config.php`, o MariaDB parada (`systemctl status mariadb`) |
 | La descarga de CSV o PDF da error o se abre en blanco | Compruebe que `api/lib/fpdf/` existe (se instala con la E5) y que `http://<servidor>/<ruta-api>/index.php?controlador=sistema&action=PING` responde `5.0.0`. Si hay un proxy delante, debe dejar pasar la cabecera `Content-Disposition` |
 | `401 TOKEN_AUSENTE` en todas las llamadas con Apache + PHP-FPM | Algunos montajes FPM no pasan la cabecera `Authorization`. La API ya la busca en `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION` y `getallheaders()`; con `mod_php` (lo estándar en Debian 11) funciona sin hacer nada |
+| «Error 403 en la API» en Vercel | Vercel publica el frontend pero no ejecuta PHP: falta el runtime o la *Root Directory* es `frontend`. Ver «Vercel» en el apartado 2 |
+| `500 ERROR_BD` y en el registro `1356 View … references invalid table(s)` | DBUNI sirve las tablas como vistas y una tabla de origen falta o cambió. Lo corrige el administrador de DBUNI |

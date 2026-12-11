@@ -171,7 +171,7 @@
         var nDes = 0; Object.keys(d.desajustes).forEach(function (k) { nDes += d.desajustes[k]; });
         cc.textContent = nDes || '';
         var filasCentro = d.por_centro.map(function (c) {
-          return '<tr><th scope="row"><a href="#/ocupacion?centro_id=' + c.centro_id + '">' + ui.esc(c.codigo) + '</a><div class="small text-body-secondary fw-normal">' + ui.esc(c.nombre) + '</div></th>' +
+          return '<tr><th scope="row"><a href="#/ocupacion?centro_id=' + c.centro_id + '">' + ui.esc(c.codigo || c.nombre) + '</a><div class="small text-body-secondary fw-normal">' + ui.esc(c.nombre) + '</div></th>' +
             '<td class="text-end">' + c.despachos + '</td><td class="text-end">' + c.puestos + '</td>' +
             CLASES.map(function (k) { return '<td class="text-end">' + c[k.clave] + '</td>'; }).join('') +
             '<td class="col-reparto">' + barraClases(c) + '</td>' +
@@ -181,7 +181,7 @@
         }).join('');
         var cabClases = CLASES.map(function (k) { return '<th scope="col" class="text-end" title="' + ui.esc(k.etiqueta) + '"><i class="bi ' + k.icono + ' me-1" aria-hidden="true"></i>' + ui.esc(k.corta) + '</th>'; }).join('');
         var filasEdif = d.por_edificio.map(function (e) {
-          return '<tr><th scope="row"><a href="#/ocupacion?centro_id=' + e.centro_id + '&edificio_id=' + e.edificio_id + '">' + ui.esc(e.codigo) + '</a> <span class="small text-body-secondary fw-normal">' + ui.esc(e.centro_codigo) + ' · ' + ui.esc(e.nombre) + '</span></th>' +
+          return '<tr><th scope="row"><a href="#/ocupacion?centro_id=' + e.centro_id + '&edificio_id=' + e.edificio_id + '">' + ui.esc(e.codigo) + '</a> <span class="small text-body-secondary fw-normal">' + ui.esc(ui.unir(e.centro_codigo, e.nombre)) + '</span></th>' +
             '<td class="text-end">' + e.despachos + '</td><td class="text-end">' + e.puestos + '</td>' +
             CLASES.map(function (k) { return '<td class="text-end">' + e[k.clave] + '</td>'; }).join('') +
             '<td class="col-reparto">' + barraClases(e) + '</td><td class="text-end">' + e.con_desajuste + '</td></tr>';
@@ -246,7 +246,7 @@
           cab.map(function (c) { return '<th scope="col"' + (c.charAt(0) === '>' ? ' class="text-end">' + c.slice(1) : '>' + c) + '</th>'; }).join('') + '</tr></thead><tbody>' + filas + '</tbody></table></div>';
       }
       function ubicacion(x, codigo, id) {
-        return '<a class="fw-semibold" href="#/despachos/' + id + '">' + ui.esc(codigo) + '</a><div class="small text-body-secondary">' + ui.esc(x.centro_codigo) + ' · ' + ui.esc(x.edificio_codigo) + ' · planta ' + x.planta_numero + '</div>';
+        return '<a class="fw-semibold" href="#/despachos/' + id + '">' + ui.esc(codigo) + '</a><div class="small text-body-secondary">' + ui.esc(ui.unir(x.centro_codigo, x.edificio_codigo, 'planta ' + x.planta_numero)) + '</div>';
       }
       var ESTADO_DESPACHO = { libre: 'Libre', parcial: 'Parcial', completo: 'Completo' };
       function pintarDespachos(l) {

@@ -21,7 +21,7 @@
     var puestos = d.puestos || [];
     var despacho = puestos.length ? puestos.map(function (p) {
       var fuera = m && m.centro_id !== null && p.centro_id !== m.centro_id;
-      return '<li><a href="#/despachos/' + p.despacho_id + '">' + ui.esc(p.centro_codigo + ' · ' + p.edificio_codigo + ' · ' + p.despacho_codigo) + '</a> · puesto ' + p.numero +
+      return '<li><a href="#/despachos/' + p.despacho_id + '">' + ui.esc(ui.unir(p.centro_codigo, p.edificio_codigo, p.despacho_codigo)) + '</a> · puesto ' + p.numero +
         (p.estado === 'reservado' ? ' <span class="badge text-bg-light border">reservado</span>' : '') +
         (fuera ? ' <span class="desajuste"><i class="bi bi-signpost-split" aria-hidden="true"></i>Fuera de su centro</span>' : '') + '</li>';
     }).join('') : '';
