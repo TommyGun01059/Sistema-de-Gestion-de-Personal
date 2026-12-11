@@ -20,7 +20,7 @@ No hace falta Composer, Node, módulos de Apache adicionales (`mod_rewrite` incl
 ## 2. Instalación
 
 ```bash
-unzip podspace-e5-5.0.0.zip
+unrar podspace-e5-5.0.0.rar
 cd podspace-e5-5.0.0
 sudo ./instalar.sh --demo
 ```
@@ -112,7 +112,7 @@ Si encuentra `config/config.php`, el instalador entra en **modo actualización**
 **De la E1 a la E2** (probado sobre una instalación real de la E1 con datos):
 
 ```bash
-unzip podspace-e2-2.0.0.zip && cd podspace-e2-2.0.0
+unrar podspace-e2-2.0.0.rar && cd podspace-e2-2.0.0
 sudo ./instalar.sh            # mismas carpetas que la E1 (por defecto /var/www/html/podspace)
 sudo ./instalar.sh --demo     # …o, además, cargar el POD de ejemplo si el censo está vacío
 ```
@@ -124,7 +124,7 @@ sudo ./instalar.sh --demo     # …o, además, cargar el POD de ejemplo si el ce
 **De la E2 a la E3** (probado sobre una instalación real de la E2 con Apache, con datos añadidos a mano):
 
 ```bash
-unzip podspace-e3-3.0.0.zip && cd podspace-e3-3.0.0
+unrar podspace-e3-3.0.0.rar && cd podspace-e3-3.0.0
 sudo ./instalar.sh            # mismas carpetas que la E2
 ```
 
@@ -137,7 +137,7 @@ sudo ./instalar.sh            # mismas carpetas que la E2
 **De la E3 a la E4** (probado sobre una instalación real de la E3 con Apache, con datos añadidos a mano):
 
 ```bash
-unzip podspace-e4-4.0.0.zip && cd podspace-e4-4.0.0
+unrar podspace-e4-4.0.0.rar && cd podspace-e4-4.0.0
 sudo ./instalar.sh            # mismas carpetas que la E3
 ```
 
@@ -151,7 +151,7 @@ sudo ./instalar.sh            # mismas carpetas que la E3
 **De la E4 a la E5** (probado sobre una instalación real de la E4 con Apache, con escenarios guardados):
 
 ```bash
-unzip podspace-e5-5.0.0.zip && cd podspace-e5-5.0.0
+unrar podspace-e5-5.0.0.rar && cd podspace-e5-5.0.0
 sudo ./instalar.sh            # mismas carpetas que la E4
 ```
 
